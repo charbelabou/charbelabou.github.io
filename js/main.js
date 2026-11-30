@@ -4,6 +4,7 @@ import { gfx, damp, dampAngle, clamp } from './util.js';
 import { buildWorld, CENTER } from './world.js';
 import { Car, Dust } from './car.js';
 import { UI } from './ui.js';
+import { CameraRig } from './camera.js';
 
 const data = { profile, timeline, projects, skills };
 const ui = new UI(data);
@@ -80,54 +81,25 @@ async function boot() {
 
   // ── camera ────────────────────────────────────────────────────────────────
   let mode = 'intro';
-  let camHeading = car.heading;
-  let zoom = 1;
   let orbit = -0.6;
-  const look = new THREE.Vector3();
-  const want = new THREE.Vector3();
   const ORBIT_C = new THREE.Vector3(CENTER.x - 10, 0, CENTER.z + 5);
+  const rig = new CameraRig(camera, car, canvas, {
+    blocked: () => mode !== 'drive' || ui.modalOpen(),
+    onView: (v) => { ui.toast(v.label); ui.setCameraLabel(v.label); },
+    colliders: world.colliders,
+  });
 
-  function framing() {
-    const portrait = camera.aspect < 0.8;
-    return { dist: (portrait ? 13.5 : 10.5) * zoom, height: (portrait ? 8.2 : 5.6) * zoom, ahead: portrait ? 5 : 3.5 };
-  }
-
-  function followTarget(out) {
-    const f = framing();
-    out.set(car.pos.x - Math.sin(camHeading) * f.dist, f.height, car.pos.z - Math.cos(camHeading) * f.dist);
-    return f;
-  }
-
-  function snapCamera() {
-    camHeading = car.heading;
-    const f = followTarget(camera.position);
-    look.set(car.pos.x + Math.sin(camHeading) * f.ahead, 1.2, car.pos.z + Math.cos(camHeading) * f.ahead);
-    camera.lookAt(look);
-  }
-
-  let introBlend = 0;
-  function updateCamera(dt, time) {
+  function updateCamera(dt) {
     if (mode === 'intro') {
       if (!reduceMotion) orbit += dt * 0.05;
       const r = 120;
       camera.position.set(ORBIT_C.x + Math.cos(orbit) * r, 62, ORBIT_C.z + Math.sin(orbit) * r);
-      look.copy(ORBIT_C);
-      camera.lookAt(look);
+      rig.look.copy(ORBIT_C);
+      camera.lookAt(ORBIT_C);
       return;
     }
     if (debug?.cameraOverride()) return;
-    introBlend = Math.min(1, introBlend + dt * 0.6);
-    // follow the car's heading, but don't spin round when reversing
-    if (car.speed > -2) camHeading = dampAngle(camHeading, car.heading, 2.8, dt);
-    const f = followTarget(want);
-    const k = 1.5 + introBlend * 4;
-    camera.position.x = damp(camera.position.x, want.x, k, dt);
-    camera.position.y = damp(camera.position.y, want.y, k, dt);
-    camera.position.z = damp(camera.position.z, want.z, k, dt);
-    look.x = damp(look.x, car.pos.x + Math.sin(camHeading) * f.ahead, k * 1.6, dt);
-    look.y = damp(look.y, 1.2, k, dt);
-    look.z = damp(look.z, car.pos.z + Math.cos(camHeading) * f.ahead, k * 1.6, dt);
-    camera.lookAt(look);
+    rig.update(dt);
   }
 
   // ── input ─────────────────────────────────────────────────────────────────
@@ -148,7 +120,6 @@ async function boot() {
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
-  canvas.addEventListener('wheel', (e) => { if (mode === 'drive') { zoom = clamp(zoom * (1 + e.deltaY * 0.0012), 0.6, 1.9); e.preventDefault(); } }, { passive: false });
 
   function readInput() {
     if (mode !== 'drive' || ui.modalOpen()) return { throttle: 0, steer: 0, boost: false };
@@ -175,8 +146,7 @@ async function boot() {
     setTimeout(() => {
       const s = zone.spawn;
       car.place(s.x, s.z, s.h);
-      snapCamera();
-      introBlend = 1;
+      rig.snap();
       busy = false;
       ui.fade(false);
       canvas.focus({ preventScroll: true });
@@ -186,12 +156,14 @@ async function boot() {
   function start() {
     if (mode === 'drive') return;
     mode = 'drive';
+    rig.enabled = true;
     ui.hideIntro();
     setShadowSize(55);
     canvas.focus({ preventScroll: true });
   }
 
-  ui.attach(world, { start, teleport, focusScene: () => { if (mode === 'drive') canvas.focus({ preventScroll: true }); } });
+  ui.attach(world, { start, teleport, cycleCamera: () => rig.cycle(), focusScene: () => { if (mode === 'drive') canvas.focus({ preventScroll: true }); } });
+  ui.setCameraLabel(rig.current.label);
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -220,7 +192,7 @@ async function boot() {
       dust.burst(m.lx, m.lz, 30, 7);
     }
 
-    updateCamera(dt, time);
+    updateCamera(dt);
     // On wide screens, slide the picture left while a card covers the right side.
     const card = ui.cardWidth();
     const shiftTo = card && innerWidth > 720 ? Math.round(card * 0.42) : 0;
@@ -250,7 +222,7 @@ async function boot() {
   ui.setReady();
   document.body.classList.add('ready');
   // A tiny handle for debugging and for taking the social preview screenshot.
-  window.__village = { scene, camera, car, world, renderer, start, teleport, ui, setOrbit: (a) => { orbit = a; }, setZoom: (z) => { zoom = z; } };
+  window.__village = { scene, camera, car, world, renderer, start, teleport, ui, setOrbit: (a) => { orbit = a; }, setZoom: (z) => { rig.zoom = z; }, rig };
 }
 
 boot().catch((err) => {

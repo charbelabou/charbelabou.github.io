@@ -43,4 +43,6 @@ then open http://localhost:8000.
 
 ## Controls
 
-`W A S D` or arrow keys to drive, `Shift` to boost, `Space` handbrake, `M` places, `R` back to the square, scroll to zoom. On phones: the joystick and the Boost button.
+`W A S D` or arrow keys to drive, `Shift` to boost, `Space` handbrake, drag to look around the car, `V` to change camera (close chase, far chase, driver's view), hold `C` to look behind, `M` places, `R` back to the square, scroll to zoom. On phones: the joystick drives, Boost goes faster, drag the scene to look around, pinch to zoom, and the camera button changes the view.
+
+The camera lives in `js/camera.js`: it swings back behind the car when you drive off after looking around, and pulls in rather than passing through buildings.

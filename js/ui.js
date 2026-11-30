@@ -67,6 +67,7 @@ export class UI {
     $('btn-places').addEventListener('click', () => this.open('places'));
     $('btn-resume').addEventListener('click', () => this.open('resume'));
     $('btn-help').addEventListener('click', () => this.open('help'));
+    $('btn-cam').addEventListener('click', () => { this.handlers.cycleCamera?.(); this.handlers.focusScene?.(); });
     $('intro-cv').addEventListener('click', () => this.open('resume'));
     $('skip-cv').addEventListener('click', (e) => { e.preventDefault(); this.open('resume'); });
     $('start').addEventListener('click', () => this.handlers.start?.());
@@ -129,6 +130,19 @@ export class UI {
   }
 
   fade(on) { this.$('fade').classList.toggle('on', on); }
+
+  toast(text) {
+    const t = this.$('toast');
+    t.textContent = text;
+    t.classList.add('on');
+    clearTimeout(this._toast);
+    this._toast = setTimeout(() => t.classList.remove('on'), 1400);
+  }
+
+  setCameraLabel(text) {
+    this.$('cam-label').textContent = text;
+    this.$('btn-cam').setAttribute('aria-label', `Change camera (now: ${text})`);
+  }
 
   // ── zone cards ────────────────────────────────────────────────────────────
   setZone(z) {
