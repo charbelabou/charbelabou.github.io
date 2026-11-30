@@ -233,7 +233,7 @@ export function buildWorld(scene, data, images) {
   const HOME = { x: -31, z: 0 };
   const CONTACT = { x: 20, z: 32 };
 
-  lane([[-11.5, 0], [-25.5, 0]]);
+  lane([[-11.5, 0], [-22.8, 0]]);
   lane([[11.5, 0], [74, 0]]);
   lane([[-toSquare.x * 11.5, -toSquare.z * 11.5], [SKILLS_C.x + toSquare.x * 4, SKILLS_C.z + toSquare.z * 4]]);
   lane([[8.2, 8.2], [15.8, 25.2]]);
@@ -299,7 +299,7 @@ export function buildWorld(scene, data, images) {
     place(g, p.x, p.z, rot);
     for (const sx of [-half, half]) {
       const wx = p.x + Math.cos(rot) * sx, wz = p.z - Math.sin(rot) * sx;
-      circleCol(wx, wz, 1.0);
+      boxCol(wx, wz, 1.6, 1.6, rot);
     }
   }
 
@@ -330,12 +330,13 @@ export function buildWorld(scene, data, images) {
     } else if (item.type === 'education') {
       height = 9;
       landmark = hall({ accent });
-      boxCol(lx, lz, 13, 10.5, face);
+      boxCol(lx + Math.sin(face) * 0.4, lz + Math.cos(face) * 0.4, 13.6, 10.4, face);
       block(lx, lz, 9);
     } else {
       height = 6;
       landmark = origin(helloTex());
-      boxCol(lx, lz, 4.2, 2.4, face);
+      boxCol(lx + Math.sin(face) * 0.6, lz + Math.cos(face) * 0.6, 4.2, 4.0, face);
+      circleCol(lx + Math.cos(face) * 3.4 - Math.sin(face) * 0.6, lz - Math.sin(face) * 3.4 - Math.cos(face) * 0.6, 0.45);
       block(lx, lz, 5);
     }
     place(landmark, lx, lz, face);
@@ -438,7 +439,7 @@ export function buildWorld(scene, data, images) {
           parts.push([new THREE.BoxGeometry(1.35, 0.86, 1.35), shade(grp.color, -0.08 + L * 0.06), mat4(px, 0.45 + L * 0.95, pz, 0, -a, 0)]);
         }
         parts.push([new THREE.BoxGeometry(1.6, 0.18, 1.6), shade(grp.color, -0.22), mat4(px, 0.09, pz, 0, -a, 0)]);
-        circleCol(px, pz, 0.95);
+        boxCol(px, pz, 1.6, 1.6, -a);
         const s = labelSprite(sk.name, { height: 0.8, font: FONT, weight: 700 });
         s.position.set(px, lvl * 0.95 + 0.35, pz);
         scene.add(s);
@@ -457,19 +458,19 @@ export function buildWorld(scene, data, images) {
     const rot = Math.PI / 2;
     const g = vcMesh(lebHouse({ w: 8, d: 7, floors: 2, wall: '#EFE3CB', roof: '#C4532F', balcony: true }));
     place(g, HOME.x, HOME.z, rot);
-    boxCol(HOME.x, HOME.z, 7.4, 8.4, rot);
+    boxCol(HOME.x, HOME.z, 8.4, 7.4, rot);
     block(HOME.x, HOME.z, 9);
     // garden fence
     const fence = [];
     for (let k = -5; k <= 5; k++) {
-      if (Math.abs(k) <= 1) continue;
+      if (Math.abs(k) <= 2) continue;              // a wide gate facing the lane
       fence.push([new THREE.BoxGeometry(0.18, 0.9, 0.18), '#FFFFFF', mat4(HOME.x + 6.2, 0.45, HOME.z + k * 1.0)]);
     }
-    fence.push([new THREE.BoxGeometry(0.1, 0.12, 4.2), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z - 3.5)]);
-    fence.push([new THREE.BoxGeometry(0.1, 0.12, 4.2), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z + 3.5)]);
+    fence.push([new THREE.BoxGeometry(0.1, 0.12, 2.4), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z - 4.0)]);
+    fence.push([new THREE.BoxGeometry(0.1, 0.12, 2.4), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z + 4.0)]);
     scene.add(vcMesh(fence));
-    boxCol(HOME.x + 6.2, HOME.z - 3.6, 0.4, 4.2);
-    boxCol(HOME.x + 6.2, HOME.z + 3.6, 0.4, 4.2);
+    boxCol(HOME.x + 6.2, HOME.z - 4.0, 0.4, 2.6);
+    boxCol(HOME.x + 6.2, HOME.z + 4.0, 0.4, 2.6);
     label('About me', HOME.x, 11.5, HOME.z, { dot: '#C4532F' });
     zones.push({ id: 'about', kind: 'about', title: 'About me', sub: data.profile.role, x: HOME.x + 9.5, z: HOME.z, r: 6.5, spawn: { x: HOME.x + 13, z: HOME.z, h: -Math.PI / 2 } });
     minimap.pois.push({ x: HOME.x, z: HOME.z, color: '#C4532F', r: 3.6, id: 'about' });
@@ -494,7 +495,7 @@ export function buildWorld(scene, data, images) {
       [new THREE.BoxGeometry(0.4, 0.06, 0.06), '#FFFFFF', mat4(0, 2.25, 1.11)],
     ];
     place(vcMesh(mb), mx, mz, rot);
-    circleCol(mx, mz, 1.3);
+    boxCol(mx, mz, 1.5, 2.2, rot);
     block(mx, mz, 2);
     label('Contact', CONTACT.x, 9, CONTACT.z, { dot: '#2F5D8A' });
     zones.push({ id: 'contact', kind: 'contact', title: 'Say hello', sub: 'Contact', x: CONTACT.x + fx * 8, z: CONTACT.z + fz * 8, r: 6.5, spawn: { x: CONTACT.x + fx * 12, z: CONTACT.z + fz * 12, h: rot + Math.PI } });
@@ -555,13 +556,31 @@ export function buildWorld(scene, data, images) {
     }
   }
 
+  // ── dry-stone wall round the valley ───────────────────────────────────────
+  {
+    const parts = [];
+    const RW = BOUNDS + 1.4;
+    const n = Math.ceil((Math.PI * 2 * RW) / 2.4);
+    const len = (Math.PI * 2 * RW) / n + 0.08;
+    const unit = new THREE.BoxGeometry(1, 1, 1);
+    const stones = ['#CDBFA4', '#BCAE93', '#D9CDB4', '#C4B69B'];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const x = CENTER.x + Math.cos(a) * RW, z = CENTER.z + Math.sin(a) * RW;
+      const h = 0.8 + R() * 0.22, ry = -a - Math.PI / 2;
+      parts.push([unit, stones[Math.floor(R() * stones.length)], mat4(x, h / 2, z, 0, ry, 0, len, h, 0.9)]);
+      parts.push([unit, '#E2D7C1', mat4(x, h + 0.08, z, 0, ry, 0, len * 0.97, 0.16, 1.06)]);
+    }
+    scene.add(vcMesh(parts));
+  }
+
   // ── trees, rocks, flowers ─────────────────────────────────────────────────
   {
     const types = [
-      { geo: cedarGeo(), n: 0, max: 520, col: 0.45 },
-      { geo: cypressGeo(), n: 0, max: 260, col: 0.4 },
-      { geo: oliveGeo(), n: 0, max: 260, col: 0.45 },
-      { geo: roundTreeGeo(), n: 0, max: 220, col: 0.45 },
+      { geo: cedarGeo(), n: 0, max: 520, col: 0.5 },
+      { geo: cypressGeo(), n: 0, max: 260, col: 0.7 },
+      { geo: oliveGeo(), n: 0, max: 260, col: 0.38 },
+      { geo: roundTreeGeo(), n: 0, max: 220, col: 0.38 },
     ];
     const rocks = { geo: rockGeo(), max: 140 };
     const bushes = { geo: bushGeo(), max: 260 };
@@ -587,7 +606,7 @@ export function buildWorld(scene, data, images) {
     };
     // inside the valley: sparse, collidable
     for (let tries = 0; tries < 5000; tries++) {
-      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (BOUNDS + 4);
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (BOUNDS - 4);
       const x = CENTER.x + Math.cos(a) * r, z = CENTER.z + Math.sin(a) * r;
       const k = pick(x, z);
       if (counts[k] >= types[k].max * 0.5) continue;
@@ -595,7 +614,7 @@ export function buildWorld(scene, data, images) {
       if (noise2(x * 0.03, z * 0.03) < 0.42) continue;   // clumps and clearings
       const s = 0.8 + R() * 0.55;
       put(inst[k], counts[k]++, x, z, s);
-      circleCol(x, z, types[k].col * s + 0.15);
+      circleCol(x, z, types[k].col * s);
       block(x, z, 2.2 * s);
     }
     // hills beyond: a forest that frames the valley
@@ -612,14 +631,14 @@ export function buildWorld(scene, data, images) {
     for (let tries = 0; tries < 2000 && rc < rocks.max; tries++) {
       const a = R() * Math.PI * 2, r = Math.sqrt(R()) * 300;
       const x = CENTER.x + Math.cos(a) * r, z = CENTER.z + Math.sin(a) * r;
-      const inside = r < BOUNDS + 4;
+      if (r > BOUNDS - 4 && r < BOUNDS + 6) continue;
+      const inside = r < BOUNDS;
       if (inside && !isFree(x, z, 2.5)) continue;
-      const s = inside ? 0.4 + R() * 0.7 : 1 + R() * 2.5;
+      const s = inside ? 0.3 + R() * 0.35 : 1 + R() * 2.5;
       put(rockMesh, rc++, x, z, s, heightAt(x, z) - 0.2 * s);
-      if (inside) circleCol(x, z, 0.8 * s);
     }
     for (let tries = 0; tries < 3000 && bc < bushes.max; tries++) {
-      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (BOUNDS + 4);
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (BOUNDS - 3);
       const x = CENTER.x + Math.cos(a) * r, z = CENTER.z + Math.sin(a) * r;
       if (!isFree(x, z, 1.6)) continue;
       put(bushMesh, bc++, x, z, 0.6 + R() * 0.6);
@@ -701,8 +720,8 @@ export function buildWorld(scene, data, images) {
     }
     for (const m of milestones) {
       if (!m.revealed && active) {
-        const d = Math.hypot(car.pos.x - m.x, car.pos.z - m.z);
-        if (d < 52) { m.revealed = true; events.push(m); }
+        const d = Math.min(Math.hypot(car.pos.x - m.x, car.pos.z - m.z), Math.hypot(car.pos.x - m.lx, car.pos.z - m.lz));
+        if (d < 55) { m.revealed = true; events.push(m); }
       }
       if (m.revealed && m.t < 1) {
         m.t = Math.min(1, m.t + dt / 1.1);
@@ -800,8 +819,6 @@ function office({ w, d, h, wall, accent }) {
     [new THREE.BoxGeometry(w + 0.2, 0.35, d + 0.2), accent, mat4(0, lobby, 0)],
     [new THREE.BoxGeometry(w + 0.4, 0.7, d + 0.4), accent, mat4(0, h + 0.35, 0)],
     [new THREE.BoxGeometry(4, 0.25, 1.8), accent, mat4(0, lobby + 0.05, d / 2 + 0.9)],
-    [new THREE.BoxGeometry(0.15, lobby, 0.15), '#3B3B40', mat4(-1.9, lobby / 2, d / 2 + 1.7)],
-    [new THREE.BoxGeometry(0.15, lobby, 0.15), '#3B3B40', mat4(1.9, lobby / 2, d / 2 + 1.7)],
     [new THREE.BoxGeometry(1.8, 2.1, 0.1), '#9CC2DA', mat4(0, 1.05, d / 2 - 0.15)],
     // rooftop water tank, as on every Beirut roof
     [new THREE.CylinderGeometry(0.75, 0.75, 1.3, 10), '#F4F4F2', mat4(w / 2 - 1.6, h + 1.5, -d / 2 + 1.6)],
@@ -991,8 +1008,8 @@ function arrowTex(text, color, pointRight) {
 }
 
 function cedarGeo() {
-  const p = [[new THREE.CylinderGeometry(0.22, 0.34, 1.8, 6), '#6B4A33', mat4(0, 0.9, 0)]];
-  const tiers = [[2.7, 1.1, 1.6], [2.2, 1.0, 2.45], [1.6, 0.95, 3.25], [1.0, 0.95, 3.95], [0.5, 0.8, 4.5]];
+  const p = [[new THREE.CylinderGeometry(0.22, 0.34, 2.4, 6), '#6B4A33', mat4(0, 1.2, 0)]];
+  const tiers = [[2.7, 1.1, 2.2], [2.2, 1.0, 3.05], [1.6, 0.95, 3.85], [1.0, 0.95, 4.55], [0.5, 0.8, 5.1]];
   tiers.forEach(([r, h, y], i) => p.push([new THREE.ConeGeometry(r, h, 7), i % 2 ? '#2F6A3A' : '#3B7B45', mat4(0, y, 0, 0, i * 0.45, 0)]));
   return merge(p);
 }

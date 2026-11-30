@@ -354,7 +354,9 @@ export class UI {
       g.fill();
       g.strokeStyle = ms.revealed ? '#FFF8EC' : ms.accent; g.lineWidth = 1.5; g.stroke();
     }
-    const [x, y] = m.map(car.pos.x, car.pos.z);
+    let [x, y] = m.map(car.pos.x, car.pos.z);
+    x = Math.min(m.W - 8, Math.max(8, x));          // off the map: pin the arrow to its edge
+    y = Math.min(m.H - 8, Math.max(8, y));
     g.save();
     g.translate(x, y);
     g.rotate(Math.atan2(car.forwardZ, car.forwardX));

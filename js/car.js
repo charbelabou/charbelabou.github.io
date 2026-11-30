@@ -1,11 +1,14 @@
 import * as THREE from 'three';
-import { merge, mat4, vcMat, clamp, damp } from './util.js';
+import { merge, mat4, vcMat, clamp, damp, dampAngle } from './util.js';
 import { CENTER, BOUNDS } from './world.js';
 
 const MAX_FWD = 20, MAX_BOOST = 31, MAX_REV = 9;
 const ACCEL = 15, BOOST_ACCEL = 24, BRAKE = 38, COAST = 5;
 const MAX_STEER = 0.62, WHEELBASE = 2.9, MAX_YAW = 2.5;
-export const CAR_RADIUS = 1.25;
+const STEP = 1 / 120;
+const PIVOT = 1.6;                     // rad/s of turn-in-place assist when stuck
+const BODY_R = 0.92;                   // two circles this size...
+const BODY = [0.74, -0.74];            // ...this far ahead of and behind the centre
 const WHEEL_R = 0.4;
 
 export class Car {
@@ -89,7 +92,15 @@ export class Car {
   get forwardX() { return Math.sin(this.heading); }
   get forwardZ() { return Math.cos(this.heading); }
 
+  // Each frame is split into small equal steps (at most 1/120 s), so a fast car on a slow
+  // device can't skip into a wall, and high-refresh screens still move every frame.
   update(dt, input, colliders) {
+    const n = Math.max(1, Math.ceil(dt / STEP));
+    for (let i = 0; i < n; i++) this.step(dt / n, input, colliders);
+    this.present(dt);
+  }
+
+  step(dt, input, colliders) {
     const { throttle = 0, steer = 0, boost = false, handbrake = false } = input;
     const max = boost ? MAX_BOOST : MAX_FWD;
 
@@ -108,7 +119,11 @@ export class Car {
 
     const steerTarget = clamp(steer, -1, 1) * MAX_STEER * (1 - 0.5 * clamp(Math.abs(this.speed) / MAX_BOOST, 0, 1));
     this.steerAngle = damp(this.steerAngle, steerTarget, 9, dt);
-    const yaw = clamp((this.speed / WHEELBASE) * Math.tan(this.steerAngle), -MAX_YAW, MAX_YAW);
+    let yaw = clamp((this.speed / WHEELBASE) * Math.tan(this.steerAngle), -MAX_YAW, MAX_YAW);
+    // Arcade assist: when pressed against something at a crawl, throttle plus steering still
+    // turns the car, so it can always drive away instead of sitting stuck.
+    const crawl = 1 - clamp(Math.abs(this.speed) / 3, 0, 1);
+    if (crawl > 0 && Math.abs(throttle) > 0.05) yaw += clamp(steer, -1, 1) * PIVOT * crawl * Math.sign(throttle);
     this.heading += yaw * dt;
 
     const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
@@ -116,18 +131,10 @@ export class Car {
     this.pos.z += fz * this.speed * dt;
     this.odometer += Math.abs(this.speed) * dt;
 
-    this.collide(colliders, fx, fz);
+    this.collide(colliders, dt);
+  }
 
-    // stay in the valley
-    const dx = this.pos.x - CENTER.x, dz = this.pos.z - CENTER.z, r = Math.hypot(dx, dz);
-    if (r > BOUNDS) {
-      const nx = -dx / r, nz = -dz / r;
-      this.pos.x += nx * (r - BOUNDS);
-      this.pos.z += nz * (r - BOUNDS);
-      this.hit(nx, nz, fx, fz);
-    }
-
-    // presentation
+  present(dt) {
     this.group.rotation.y = this.heading;
     this.spin += (this.speed / WHEEL_R) * dt;
     for (const w of this.wheels) w.rotation.x = this.spin;
@@ -143,54 +150,87 @@ export class Car {
     this.flag.rotation.y = Math.PI / 2 + Math.sin(performance.now() * 0.012) * 0.25 * Math.min(1, Math.abs(this.speed) / 8);
   }
 
-  hit(nx, nz, fx, fz) {
-    let vx = fx * this.speed, vz = fz * this.speed;
+  // Response to touching something with outward normal (nx, nz).
+  hit(nx, nz, dt) {
+    const fx = Math.sin(this.heading), fz = Math.cos(this.heading);
+    const vx = fx * this.speed, vz = fz * this.speed;
     const vn = vx * nx + vz * nz;
-    if (vn < 0) {
-      vx -= nx * vn * 1.25;
-      vz -= nz * vn * 1.25;
-      this.speed = vx * fx + vz * fz;
-      this.bump = Math.max(this.bump, Math.min(1, -vn / 12));
+    if (vn >= 0) return;                                    // already moving away
+    const sp = Math.abs(this.speed);
+    this.bump = Math.max(this.bump, Math.min(1, -vn / 14));
+    const tx = vx - nx * vn, tz = vz - nz * vn;              // what's left along the obstacle
+    const tl = Math.hypot(tx, tz);
+    if (-vn / sp > 0.9 || tl < 0.6) {
+      // straight into it: stop with a small bounce back
+      this.speed = -Math.sign(this.speed) * Math.min(2, -vn * 0.2);
+      return;
+    }
+    // glancing: swing round to run along it and keep most of the speed
+    const dir = this.speed >= 0 ? 1 : -1;
+    this.heading = dampAngle(this.heading, Math.atan2(tx * dir, tz * dir), 12, dt);
+    this.speed = dir * tl * (1 - 0.6 * dt);
+  }
+
+  // The body is two circles, front and rear, which hug the car's real outline.
+  collide(colliders, dt) {
+    const p = this.pos;
+    for (const o of BODY) {
+      for (const c of colliders) {
+        const hx = p.x + Math.sin(this.heading) * o, hz = p.z + Math.cos(this.heading) * o;
+        const dx = hx - c.x, dz = hz - c.z;
+        const reach = c.br + BODY_R;
+        if (dx > reach || dx < -reach || dz > reach || dz < -reach) continue;
+        let nx, nz, push;
+        if (c.t === 0) {
+          const d2 = dx * dx + dz * dz, rr = c.r + BODY_R;
+          if (d2 >= rr * rr || d2 < 1e-8) continue;
+          const d = Math.sqrt(d2);
+          nx = dx / d; nz = dz / d; push = rr - d;
+        } else {
+          const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c;     // into the box's frame
+          const cx = clamp(lx, -c.hw, c.hw), cz = clamp(lz, -c.hd, c.hd);
+          let ex = lx - cx, ez = lz - cz;
+          const d2 = ex * ex + ez * ez;
+          if (d2 > 1e-8) {
+            if (d2 >= BODY_R * BODY_R) continue;
+            const d = Math.sqrt(d2);
+            ex /= d; ez /= d; push = BODY_R - d;
+          } else {
+            const px = c.hw - Math.abs(lx), pz = c.hd - Math.abs(lz);
+            if (px < pz) { ex = Math.sign(lx) || 1; ez = 0; push = px + BODY_R; } else { ex = 0; ez = Math.sign(lz) || 1; push = pz + BODY_R; }
+          }
+          nx = ex * c.c + ez * c.s; nz = -ex * c.s + ez * c.c;
+        }
+        p.x += nx * push;
+        p.z += nz * push;
+        this.hit(nx, nz, dt);
+      }
+      // the stone wall round the valley
+      const hx = p.x + Math.sin(this.heading) * o, hz = p.z + Math.cos(this.heading) * o;
+      const dx = hx - CENTER.x, dz = hz - CENTER.z, r = Math.hypot(dx, dz);
+      if (r > BOUNDS) {
+        const nx = -dx / r, nz = -dz / r;
+        p.x += nx * (r - BOUNDS);
+        p.z += nz * (r - BOUNDS);
+        this.hit(nx, nz, dt);
+      }
     }
   }
 
-  collide(colliders, fx, fz) {
-    const R = CAR_RADIUS;
-    const p = this.pos;
-    for (const c of colliders) {
-      const dx = p.x - c.x, dz = p.z - c.z;
-      const reach = c.br + R;
-      if (dx > reach || dx < -reach || dz > reach || dz < -reach) continue;
-      if (c.t === 0) {
-        const d2 = dx * dx + dz * dz, rr = c.r + R;
-        if (d2 >= rr * rr || d2 < 1e-8) continue;
-        const d = Math.sqrt(d2), nx = dx / d, nz = dz / d;
-        p.x += nx * (rr - d);
-        p.z += nz * (rr - d);
-        this.hit(nx, nz, fx, fz);
-      } else {
-        // into the box's own frame
-        const lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c;
-        const cx = clamp(lx, -c.hw, c.hw), cz = clamp(lz, -c.hd, c.hd);
-        let ex = lx - cx, ez = lz - cz;
-        let d2 = ex * ex + ez * ez;
-        let push;
-        if (d2 > 1e-8) {
-          if (d2 >= R * R) continue;
-          const d = Math.sqrt(d2);
-          ex /= d; ez /= d;
-          push = R - d;
-        } else {
-          // centre inside the box: leave by the nearest side
-          const px = c.hw - Math.abs(lx), pz = c.hd - Math.abs(lz);
-          if (px < pz) { ex = Math.sign(lx) || 1; ez = 0; push = px + R; } else { ex = 0; ez = Math.sign(lz) || 1; push = pz + R; }
-        }
-        const nx = ex * c.c + ez * c.s, nz = -ex * c.s + ez * c.c;
-        p.x += nx * push;
-        p.z += nz * push;
-        this.hit(nx, nz, fx, fz);
+  // Outline of the collision shape, for the ?colliders debug view.
+  debugShape() {
+    const pts = [];
+    for (const o of BODY) {
+      for (let i = 0; i < 24; i++) {
+        const a0 = (i / 24) * Math.PI * 2, a1 = ((i + 1) / 24) * Math.PI * 2;
+        pts.push(Math.cos(a0) * BODY_R, 0.3, o + Math.sin(a0) * BODY_R, Math.cos(a1) * BODY_R, 0.3, o + Math.sin(a1) * BODY_R);
       }
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#00E5FF', depthTest: false }));
+    l.renderOrder = 10;
+    return l;
   }
 }
 

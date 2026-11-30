@@ -31,6 +31,8 @@ Everything the village shows comes from **`js/data.js`**: profile, links, career
 | `js/main.js` | Renderer, lights, camera, input, game loop |
 | `lib/three/` | three.js r180, vendored (MIT) |
 
+Add `?colliders` to the URL (e.g. `http://localhost:8000/?colliders`) to draw every collision shape on the ground, which helps when adding new buildings.
+
 No build step: GitHub Pages serves the files as they are. To run it locally:
 
 ```bash
