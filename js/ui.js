@@ -154,7 +154,7 @@ export class UI {
 
   cardWidth() {
     const c = this.$('card');
-    if (c.hidden) return 0;
+    if (c.hidden || !c.getClientRects().length) return 0;
     if (!this._cw || this._cwAt !== innerWidth) { this._cw = c.offsetWidth + 12; this._cwAt = innerWidth; }
     return this._cw;
   }

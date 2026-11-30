@@ -46,8 +46,9 @@ export function buildWorld(scene, data, images) {
   const clouds = [];
   const minimap = { lanes: [], road: [], pois: [] };
 
-  const circleCol = (x, z, r) => colliders.push({ t: 0, x, z, r, br: r });
-  const boxCol = (x, z, w, d, rot = 0) => colliders.push({ t: 1, x, z, hw: w / 2, hd: d / 2, c: Math.cos(rot), s: Math.sin(rot), br: Math.hypot(w, d) / 2 });
+  // `name` says what each collider belongs to, for the ?colliders report.
+  const circleCol = (x, z, r, name) => colliders.push({ t: 0, x, z, r, br: r, name });
+  const boxCol = (x, z, w, d, rot = 0, name) => colliders.push({ t: 1, x, z, hw: w / 2, hd: d / 2, c: Math.cos(rot), s: Math.sin(rot), br: Math.hypot(w, d) / 2, rot, name });
   const block = (x, z, r) => blocks.push({ x, z, r });
   const nearRoad = (x, z, pad) => {
     for (const s of roadSamples) { const dx = x - s.x, dz = z - s.z, r = s.hw + pad; if (dx * dx + dz * dz < r * r) return true; }
@@ -203,7 +204,7 @@ export function buildWorld(scene, data, images) {
       [new THREE.SphereGeometry(0.28, 8, 6), '#9AD3EA', mat4(0, 2.72, 0)],
     ];
     scene.add(vcMesh(parts));
-    circleCol(0, 0, 2.9);
+    circleCol(0, 0, 2.9, 'fountain');
   }
 
   // benches and lamps around the square
@@ -214,13 +215,13 @@ export function buildWorld(scene, data, images) {
     add(new THREE.BoxGeometry(2.2, 0.12, 0.6), '#8A5A3A', mat4(0, 0.55, 0));
     add(new THREE.BoxGeometry(2.2, 0.5, 0.1), '#8A5A3A', mat4(0, 0.9, -0.28));
     for (const sx of [-0.9, 0.9]) add(new THREE.BoxGeometry(0.12, 0.55, 0.55), '#4A4A4F', mat4(sx, 0.27, 0));
-    boxCol(x, z, 2.2, 0.8, rot);
+    boxCol(x, z, 2.2, 0.8, rot, 'bench');
   };
   const lamp = (x, z) => {
     lampParts.push([new THREE.CylinderGeometry(0.09, 0.13, 3.8, 6), '#3B3B40', mat4(x, 1.9, z)]);
     lampParts.push([new THREE.BoxGeometry(0.5, 0.55, 0.5), '#FFE7A0', mat4(x, 4.0, z)]);
     lampParts.push([new THREE.ConeGeometry(0.48, 0.35, 4), '#3B3B40', mat4(x, 4.45, z, 0, Math.PI / 4, 0)]);
-    circleCol(x, z, 0.25);
+    circleCol(x, z, 0.25, 'street lamp');
     block(x, z, 1);
   };
   bench(-7.6, 7.6, headingTo(-7.6, 7.6, 0, 0));
@@ -299,7 +300,7 @@ export function buildWorld(scene, data, images) {
     place(g, p.x, p.z, rot);
     for (const sx of [-half, half]) {
       const wx = p.x + Math.cos(rot) * sx, wz = p.z - Math.sin(rot) * sx;
-      boxCol(wx, wz, 1.6, 1.6, rot);
+      boxCol(wx, wz, 1.6, 1.6, rot, 'career road gate pillar');
     }
   }
 
@@ -324,19 +325,19 @@ export function buildWorld(scene, data, images) {
     if (item.type === 'work') {
       height = 7 + (workCount - workIdx) * 2.6;    // newer roles stand taller
       landmark = office({ w: 9, d: 7, h: height, wall: ['#EFE6D6', '#E4ECF0', '#F1E3CF', '#E8E8E2'][workIdx % 4], accent });
-      boxCol(lx, lz, 9.4, 7.4, face);
+      boxCol(lx, lz, 9.4, 7.4, face, `office (${item.org})`);
       block(lx, lz, 8);
       workIdx++;
     } else if (item.type === 'education') {
       height = 9;
       landmark = hall({ accent });
-      boxCol(lx + Math.sin(face) * 0.4, lz + Math.cos(face) * 0.4, 13.6, 10.4, face);
+      boxCol(lx + Math.sin(face) * 0.4, lz + Math.cos(face) * 0.4, 13.6, 10.4, face, `school (${item.org})`);
       block(lx, lz, 9);
     } else {
       height = 6;
       landmark = origin(helloTex());
-      boxCol(lx + Math.sin(face) * 0.6, lz + Math.cos(face) * 0.6, 4.2, 4.0, face);
-      circleCol(lx + Math.cos(face) * 3.4 - Math.sin(face) * 0.6, lz - Math.sin(face) * 3.4 - Math.cos(face) * 0.6, 0.45);
+      boxCol(lx + Math.sin(face) * 0.6, lz + Math.cos(face) * 0.6, 4.2, 4.0, face, 'Hello World desk');
+      circleCol(lx + Math.cos(face) * 3.4 - Math.sin(face) * 0.6, lz - Math.sin(face) * 3.4 - Math.cos(face) * 0.6, 0.45, 'cedar by the desk');
       block(lx, lz, 5);
     }
     place(landmark, lx, lz, face);
@@ -349,8 +350,8 @@ export function buildWorld(scene, data, images) {
     const sign = signBoard(milestoneTex(item, i, items.length, accent));
     place(sign, bx, bz, boardRot);
     block(bx, bz, 4);
-    circleCol(bx + Math.cos(boardRot) * 2.7, bz - Math.sin(boardRot) * 2.7, 0.4);
-    circleCol(bx - Math.cos(boardRot) * 2.7, bz + Math.sin(boardRot) * 2.7, 0.4);
+    circleCol(bx + Math.cos(boardRot) * 2.7, bz - Math.sin(boardRot) * 2.7, 0.4, `sign post (${item.org})`);
+    circleCol(bx - Math.cos(boardRot) * 2.7, bz + Math.sin(boardRot) * 2.7, 0.4, `sign post (${item.org})`);
 
     // the year painted on the road just before the stop
     const yp = pointOnRoad(u - 9 / roadLen);
@@ -403,7 +404,7 @@ export function buildWorld(scene, data, images) {
   data.projects.forEach((proj, k) => {
     const [x, z, rot] = shopSpots[k % shopSpots.length];
     place(shop(proj, images[proj.id]), x, z, rot);
-    boxCol(x, z, 10.4, 7.6, rot);
+    boxCol(x, z, 10.4, 7.6, rot, `shop (${proj.name})`);
     block(x, z, 8.5);
     const zx = x, zz = z > 0 ? 3.2 : -3.2;
     zones.push({ id: `p-${proj.id}`, kind: 'project', project: proj, title: proj.name, sub: proj.tagline, x: zx, z: zz, r: 8, spawn: { x: x - 6, z: 0, h: Math.PI / 2 } });
@@ -439,7 +440,7 @@ export function buildWorld(scene, data, images) {
           parts.push([new THREE.BoxGeometry(1.35, 0.86, 1.35), shade(grp.color, -0.08 + L * 0.06), mat4(px, 0.45 + L * 0.95, pz, 0, -a, 0)]);
         }
         parts.push([new THREE.BoxGeometry(1.6, 0.18, 1.6), shade(grp.color, -0.22), mat4(px, 0.09, pz, 0, -a, 0)]);
-        boxCol(px, pz, 1.6, 1.6, -a);
+        boxCol(px, pz, 1.6, 1.6, -a, `skill pillar (${sk.name})`);
         const s = labelSprite(sk.name, { height: 0.8, font: FONT, weight: 700 });
         s.position.set(px, lvl * 0.95 + 0.35, pz);
         scene.add(s);
@@ -458,7 +459,7 @@ export function buildWorld(scene, data, images) {
     const rot = Math.PI / 2;
     const g = vcMesh(lebHouse({ w: 8, d: 7, floors: 2, wall: '#EFE3CB', roof: '#C4532F', balcony: true }));
     place(g, HOME.x, HOME.z, rot);
-    boxCol(HOME.x, HOME.z, 8.4, 7.4, rot);
+    boxCol(HOME.x, HOME.z, 8.4, 7.4, rot, 'About house');
     block(HOME.x, HOME.z, 9);
     // garden fence
     const fence = [];
@@ -469,8 +470,8 @@ export function buildWorld(scene, data, images) {
     fence.push([new THREE.BoxGeometry(0.1, 0.12, 2.4), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z - 4.0)]);
     fence.push([new THREE.BoxGeometry(0.1, 0.12, 2.4), '#FFFFFF', mat4(HOME.x + 6.2, 0.75, HOME.z + 4.0)]);
     scene.add(vcMesh(fence));
-    boxCol(HOME.x + 6.2, HOME.z - 4.0, 0.4, 2.6);
-    boxCol(HOME.x + 6.2, HOME.z + 4.0, 0.4, 2.6);
+    boxCol(HOME.x + 6.2, HOME.z - 4.0, 0.4, 2.6, 0, 'About garden fence');
+    boxCol(HOME.x + 6.2, HOME.z + 4.0, 0.4, 2.6, 0, 'About garden fence');
     label('About me', HOME.x, 11.5, HOME.z, { dot: '#C4532F' });
     zones.push({ id: 'about', kind: 'about', title: 'About me', sub: data.profile.role, x: HOME.x + 9.5, z: HOME.z, r: 6.5, spawn: { x: HOME.x + 13, z: HOME.z, h: -Math.PI / 2 } });
     minimap.pois.push({ x: HOME.x, z: HOME.z, color: '#C4532F', r: 3.6, id: 'about' });
@@ -481,7 +482,7 @@ export function buildWorld(scene, data, images) {
     const rot = headingTo(CONTACT.x, CONTACT.z, 0, 0);
     const parts = lebHouse({ w: 7, d: 6, floors: 1, wall: '#F2E6CF', roof: '#2F5D8A' });
     place(vcMesh(parts), CONTACT.x, CONTACT.z, rot);
-    boxCol(CONTACT.x, CONTACT.z, 7.4, 6.4, rot);
+    boxCol(CONTACT.x, CONTACT.z, 7.4, 6.4, rot, 'Contact house');
     block(CONTACT.x, CONTACT.z, 8);
     // giant mailbox out front
     const fx = Math.sin(rot), fz = Math.cos(rot);
@@ -495,7 +496,7 @@ export function buildWorld(scene, data, images) {
       [new THREE.BoxGeometry(0.4, 0.06, 0.06), '#FFFFFF', mat4(0, 2.25, 1.11)],
     ];
     place(vcMesh(mb), mx, mz, rot);
-    boxCol(mx, mz, 1.5, 2.2, rot);
+    boxCol(mx, mz, 1.5, 2.2, rot, 'mailbox');
     block(mx, mz, 2);
     label('Contact', CONTACT.x, 9, CONTACT.z, { dot: '#2F5D8A' });
     zones.push({ id: 'contact', kind: 'contact', title: 'Say hello', sub: 'Contact', x: CONTACT.x + fx * 8, z: CONTACT.z + fz * 8, r: 6.5, spawn: { x: CONTACT.x + fx * 12, z: CONTACT.z + fz * 12, h: rot + Math.PI } });
@@ -528,7 +529,7 @@ export function buildWorld(scene, data, images) {
       g.add(arm);
     });
     place(g, sx, sz, 0);
-    circleCol(sx, sz, 0.35);
+    circleCol(sx, sz, 0.35, 'signpost');
   }
 
   zones.push({ id: 'welcome', kind: 'welcome', title: 'Village square', sub: 'Start here', x: 0, z: 0, r: 12, spawn: { x: 0, z: -9, h: Math.PI } });
@@ -549,7 +550,7 @@ export function buildWorld(scene, data, images) {
       const [wall, roof] = palettes[Math.floor(R() * palettes.length)];
       const w = 5.5 + R() * 2.5, d = 5 + R() * 1.6, floors = R() < 0.35 ? 2 : 1;
       place(vcMesh(lebHouse({ w, d, floors, wall, roof, balcony: floors > 1 && R() < 0.6 })), x, z, rot);
-      boxCol(x, z, w + 0.4, d + 0.4, rot);
+      boxCol(x, z, w + 0.4, d + 0.4, rot, 'village house');
       block(x, z, Math.max(w, d) * 0.75 + 1.5);
       minimap.pois.push({ x, z, color: '#D8C8AA', r: 1.6, house: true });
       placed++;
@@ -577,10 +578,10 @@ export function buildWorld(scene, data, images) {
   // ── trees, rocks, flowers ─────────────────────────────────────────────────
   {
     const types = [
-      { geo: cedarGeo(), n: 0, max: 520, col: 0.5 },
-      { geo: cypressGeo(), n: 0, max: 260, col: 0.7 },
-      { geo: oliveGeo(), n: 0, max: 260, col: 0.38 },
-      { geo: roundTreeGeo(), n: 0, max: 220, col: 0.38 },
+      { geo: cedarGeo(), n: 0, max: 520, col: 0.5, name: 'cedar' },
+      { geo: cypressGeo(), n: 0, max: 260, col: 0.7, name: 'cypress' },
+      { geo: oliveGeo(), n: 0, max: 260, col: 0.38, name: 'olive tree' },
+      { geo: roundTreeGeo(), n: 0, max: 220, col: 0.38, name: 'round tree' },
     ];
     const rocks = { geo: rockGeo(), max: 140 };
     const bushes = { geo: bushGeo(), max: 260 };
@@ -614,7 +615,7 @@ export function buildWorld(scene, data, images) {
       if (noise2(x * 0.03, z * 0.03) < 0.42) continue;   // clumps and clearings
       const s = 0.8 + R() * 0.55;
       put(inst[k], counts[k]++, x, z, s);
-      circleCol(x, z, types[k].col * s);
+      circleCol(x, z, types[k].col * s, types[k].name);
       block(x, z, 2.2 * s);
     }
     // hills beyond: a forest that frames the valley

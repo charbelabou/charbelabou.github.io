@@ -31,7 +31,7 @@ Everything the village shows comes from **`js/data.js`**: profile, links, career
 | `js/main.js` | Renderer, lights, camera, input, game loop |
 | `lib/three/` | three.js r180, vendored (MIT) |
 
-Add `?colliders` to the URL (e.g. `http://localhost:8000/?colliders`) to draw every collision shape on the ground, which helps when adding new buildings.
+Add `?colliders` to the URL (e.g. `https://charbelabou.github.io/?colliders`) to open the collider check: every collision shape is drawn on the ground, **Top view** looks straight down, clicking an outline flags it, **Flag car spot** pins where the car got stuck, and **Copy report** copies a list with names and coordinates. The village is seeded, so coordinates point to the same object on every visit. Flags are kept in the browser until cleared. The code lives in `js/debug.js` and only loads in this mode.
 
 No build step: GitHub Pages serves the files as they are. To run it locally:
 

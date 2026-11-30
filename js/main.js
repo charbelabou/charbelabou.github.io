@@ -71,29 +71,11 @@ async function boot() {
   car.place(START.x, START.z, START.h);
   const dust = new Dust(scene);
 
-  // Add ?colliders to the URL to see every collision shape drawn on the ground.
+  // Add ?colliders to the URL to see every collision shape and flag wrong ones (js/debug.js).
+  let debug = null;
   if (new URLSearchParams(location.search).has('colliders')) {
-    const pts = [];
-    const seg = (ax, az, bx, bz) => pts.push(ax, 0.3, az, bx, 0.3, bz);
-    for (const c of world.colliders) {
-      if (c.t === 0) {
-        for (let i = 0; i < 24; i++) {
-          const a0 = (i / 24) * Math.PI * 2, a1 = ((i + 1) / 24) * Math.PI * 2;
-          seg(c.x + Math.cos(a0) * c.r, c.z + Math.sin(a0) * c.r, c.x + Math.cos(a1) * c.r, c.z + Math.sin(a1) * c.r);
-        }
-      } else {
-        const w = (lx, lz) => [c.x + lx * c.c + lz * c.s, c.z - lx * c.s + lz * c.c];
-        const k = [w(-c.hw, -c.hd), w(c.hw, -c.hd), w(c.hw, c.hd), w(-c.hw, c.hd)];
-        for (let i = 0; i < 4; i++) seg(...k[i], ...k[(i + 1) % 4]);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#FF00AA', depthTest: false }));
-    lines.renderOrder = 10;
-    scene.add(lines);
-    if (car.debugShape) car.group.add(car.debugShape());
-    world.revealAll();
+    const { startColliderCheck } = await import('./debug.js');
+    debug = startColliderCheck({ scene, camera, canvas, car, world });
   }
 
   // ── camera ────────────────────────────────────────────────────────────────
@@ -133,6 +115,7 @@ async function boot() {
       camera.lookAt(look);
       return;
     }
+    if (debug?.cameraOverride()) return;
     introBlend = Math.min(1, introBlend + dt * 0.6);
     // follow the car's heading, but don't spin round when reversing
     if (car.speed > -2) camHeading = dampAngle(camHeading, car.heading, 2.8, dt);
@@ -152,6 +135,7 @@ async function boot() {
   const DRIVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyQ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space']);
   addEventListener('keydown', (e) => {
     if (mode !== 'drive' || ui.modalOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select')) return;      // typing, not driving
     if (DRIVE.has(e.code)) {
       const onControl = document.activeElement && document.activeElement !== document.body && document.activeElement !== canvas;
       if (e.code === 'Space' && onControl) return;
@@ -256,6 +240,7 @@ async function boot() {
       ui.setZone(world.findZone(car.pos.x, car.pos.z, rp));
       ui.setRoad(rp.dist < 26, rp.f, world.milestones);
       ui.drawMinimap(car, world.milestones);
+      debug?.update();
       if (hintTimer && performance.now() - hintTimer > 9000) document.body.classList.add('hint-done');
     }
 
