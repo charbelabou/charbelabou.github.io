@@ -218,6 +218,7 @@ export function buildWorld(scene, data, images) {
     boxCol(x, z, 2.2, 0.8, rot, 'bench');
   };
   const lamp = (x, z) => {
+    lampParts.push([new THREE.CylinderGeometry(0.22, 0.27, 0.35, 8), '#3B3B40', mat4(x, 0.17, z)]);
     lampParts.push([new THREE.CylinderGeometry(0.09, 0.13, 3.8, 6), '#3B3B40', mat4(x, 1.9, z)]);
     lampParts.push([new THREE.BoxGeometry(0.5, 0.55, 0.5), '#FFE7A0', mat4(x, 4.0, z)]);
     lampParts.push([new THREE.ConeGeometry(0.48, 0.35, 4), '#3B3B40', mat4(x, 4.45, z, 0, Math.PI / 4, 0)]);
@@ -412,6 +413,8 @@ export function buildWorld(scene, data, images) {
   });
   // street lamps
   for (let x = 18; x <= 70; x += 13) { lamp(x, -4.6); lamp(x + 6.5, 4.6); }
+  // every lamp and bench, on the square and along the street, as one mesh each
+  scene.add(vcMesh(lampParts), vcMesh(benchParts));
 
   // ── Skills ring ───────────────────────────────────────────────────────────
   {
