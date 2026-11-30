@@ -1,1 +1,44 @@
 # charbelabou.github.io
+
+An interactive portfolio: drive a little car through a low-poly Lebanese village.
+
+- **Career road**: starts at the village square with today's job and runs back in time to where it all started. Each stop rises out of the ground as you approach, with its year painted on the road. Offices grow taller with seniority; education stops are columned halls.
+- **Projects Street**: one shop per project, signed in the project's own colours and typeface.
+- **Skills ring**: one pillar per skill; the taller the pillar, the higher the level.
+- **About me** (the house with the balcony) and **Contact** (the post office with the giant mailbox).
+- **Places** jumps anywhere, and **Résumé** shows everything as a plain, readable page. `/#resume` links straight to it.
+
+## Editing the content
+
+Everything the village shows comes from **`js/data.js`**: profile, links, career and education, projects and skills. Edit it and reload; the 3D world, the cards and the résumé all rebuild from it.
+
+> The career and education entries are **mock placeholders** (Contoso, Fabrikam, Northwind… are Microsoft's sample company names). Replace them with the real history before sharing the site.
+
+- `timeline` is newest first. `type` is `work`, `education` or `origin` (the last stop). Any number of entries works; the stops spread out along the road.
+- `projects` become shops. Give each one an `icon` (a square image in `img/`), a `font` and `colors`. Up to five fit on the street.
+- `skills` groups become pillar clusters around the ring; `level` goes from 1 to 5.
+- `profile.links` shows on the About and Contact cards. LinkedIn and email lines are ready to uncomment.
+
+## Files
+
+| Path | What it does |
+| --- | --- |
+| `index.html` | Page, styles, HUD, dialogs |
+| `js/data.js` | All the content |
+| `js/world.js` | Terrain, roads, buildings, career road, zones |
+| `js/car.js` | Car model, arcade physics, dust |
+| `js/ui.js` | Cards, places menu, résumé, minimap, touch controls |
+| `js/main.js` | Renderer, lights, camera, input, game loop |
+| `lib/three/` | three.js r180, vendored (MIT) |
+
+No build step: GitHub Pages serves the files as they are. To run it locally:
+
+```bash
+python3 -m http.server 8000
+```
+
+then open http://localhost:8000.
+
+## Controls
+
+`W A S D` or arrow keys to drive, `Shift` to boost, `Space` handbrake, `M` places, `R` back to the square, scroll to zoom. On phones: the joystick and the Boost button.
