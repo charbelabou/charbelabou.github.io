@@ -1,4 +1,4 @@
-import { yearsOf, ROAD_W, LANE_W } from './world.js';
+import { yearsOf, yearOf, roadYears, ROAD_W, LANE_W } from './world.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const safeUrl = (u) => (/^(https?:|mailto:)/i.test(String(u)) ? String(u) : '#');
@@ -13,6 +13,7 @@ export const ICONS = {
   play: solid('M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z'),
   apps: stroke('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
   mail: stroke('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+  phone: stroke('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
   link: stroke('<path d="M7 17 17 7M8 7h9v9"/>'),
   map: stroke('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'),
   doc: stroke('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
@@ -21,7 +22,7 @@ export const ICONS = {
   arrow: stroke('<path d="M5 12h14M13 6l6 6-6 6"/>'),
 };
 
-const KIND = { work: 'Experience', education: 'Education', origin: 'The beginning' };
+const KIND = { work: 'Experience', teaching: 'Teaching', certification: 'Certification', education: 'Education', origin: 'The beginning' };
 
 export class UI {
   constructor(data) {
@@ -217,8 +218,9 @@ export class UI {
       }
       case 'milestone': {
         const it = z.item, i = z.index, n = timeline.length;
-        const next = i < n - 1
-          ? `Keep driving: ${esc(yearsOf(timeline[i + 1]).split(' ')[0])} is next ${ICONS.arrow}`
+        const nx = timeline[i + 1];
+        const next = nx
+          ? `<span>Next stop: ${esc(yearOf(nx.start || nx.end))} · ${esc(nx.title)}</span>${ICONS.arrow}`
           : 'This is where the road starts. Turn around to drive back to today.';
         return [
           `<p class="eyebrow"><span class="dot"></span>${KIND[it.type] || 'Milestone'} · ${i + 1} of ${n}</p>
@@ -275,8 +277,9 @@ export class UI {
         ${it.summary ? `<p>${esc(it.summary)}</p>` : ''}
         ${it.highlights?.length ? `<ul class="bullets">${it.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
         ${this.tagsHTML(it.tags)}</div></li>`;
-    const work = timeline.filter((t) => t.type === 'work');
+    const work = timeline.filter((t) => t.type === 'work' || t.type === 'teaching');
     const edu = timeline.filter((t) => t.type === 'education');
+    const certs = timeline.filter((t) => t.type === 'certification');
     this.$('resume-body').innerHTML = `
       <header class="cv-head">
         <span class="avatar big">${esc(profile.initials)}</span>
@@ -286,16 +289,19 @@ export class UI {
       ${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}
       ${this.linksHTML(profile.links)}
       <section><h2>Experience</h2><ol class="entries">${work.map(entry).join('')}</ol></section>
-      <section><h2>Education</h2><ol class="entries">${edu.map(entry).join('')}</ol></section>
+      ${edu.length ? `<section><h2>Education</h2><ol class="entries">${edu.map(entry).join('')}</ol></section>` : ''}
+      ${certs.length ? `<section><h2>Certifications</h2><ol class="entries">${certs.map(entry).join('')}</ol></section>` : ''}
       <section><h2>Projects</h2><ul class="cv-projects">${projects.map((p) => `<li>${this.iconHTML(p)}<div><h4>${esc(p.name)} <span class="muted">· ${esc(p.tagline)}</span></h4><p>${esc(p.description)}</p>${this.tagsHTML(p.tags)}${this.linksHTML(p.links)}${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ''}</div></li>`).join('')}</ul></section>
-      <section><h2>Skills</h2><div class="cv-skills">${skills.map((g) => `<div><h3 style="--c:${g.color}"><span class="dot"></span>${esc(g.group)}</h3><ul class="levels">${g.items.map((s) => this.levelHTML(s, g.color)).join('')}</ul></div>`).join('')}</div></section>`;
+      <section><h2>Skills</h2><div class="cv-skills">${skills.map((g) => `<div><h3 style="--c:${g.color}"><span class="dot"></span>${esc(g.group)}</h3><ul class="levels">${g.items.map((s) => this.levelHTML(s, g.color)).join('')}</ul></div>`).join('')}</div></section>
+      ${profile.spoken?.length ? `<section><h2>Languages</h2><dl class="facts spoken">${profile.spoken.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}`;
   }
 
   // ── career road progress ─────────────────────────────────────────────────
   buildRoadHud() {
     const ms = this.world.milestones;
     const n = ms.length;
-    this.$('road-ticks').innerHTML = ms.map((m, i) => `<span class="tick" style="left:${n === 1 ? 0 : (i / (n - 1)) * 100}%;--c:${m.accent}"><span>${esc(m.item.end === 'Present' ? 'Now' : m.item.start)}</span></span>`).join('');
+    const labels = roadYears(ms.map((m) => m.item)).map((y) => (y === 'NOW' ? 'Now' : y));
+    this.$('road-ticks').innerHTML = ms.map((m, i) => `<span class="tick" style="left:${n === 1 ? 0 : (i / (n - 1)) * 100}%;--c:${m.accent}" title="${esc(yearsOf(m.item))}">${labels[i] ? `<span>${esc(labels[i])}</span>` : ''}</span>`).join('');
     this.ticks = [...this.$('road-ticks').children];
     this.roadOn = false;
   }

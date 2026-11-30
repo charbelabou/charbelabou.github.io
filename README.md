@@ -12,12 +12,12 @@ An interactive portfolio: drive a little car through a low-poly Lebanese village
 
 Everything the village shows comes from **`js/data.js`**: profile, links, career and education, projects and skills. Edit it and reload; the 3D world, the cards and the résumé all rebuild from it.
 
-> The career and education entries are **mock placeholders** (Contoso, Fabrikam, Northwind… are Microsoft's sample company names). Replace them with the real history before sharing the site.
+The content comes from the CV (BMB Group, inmind.ai, BMW Group, Antonine University, AWS certifications). The skill levels (1 to 5) are estimates to adjust.
 
-- `timeline` is newest first. `type` is `work`, `education` or `origin` (the last stop). Any number of entries works; the stops spread out along the road.
+- `timeline` is newest first. `type` is `work` (an office that grows taller with newer roles), `teaching` (a classroom), `certification` (a medal monument), `education` (a university hall) or `origin`. Dates can be written like `Jul 2025`; `when` overrides what the signs show. Any number of entries works; the stops spread out along the road, and a year is painted on the road whenever it changes.
 - `projects` become shops. Give each one an `icon` (a square image in `img/`), a `font` and `colors`. Up to five fit on the street.
 - `skills` groups become pillar clusters around the ring; `level` goes from 1 to 5.
-- `profile.links` shows on the About and Contact cards. LinkedIn and email lines are ready to uncomment.
+- `profile.links` shows on the About and Contact cards. A phone line is ready to uncomment.
 
 ## Files
 

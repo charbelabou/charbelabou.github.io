@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Charbel Abou Khalil · Software Engineer</title>
-  <meta name="description" content="Drive a little car through a Lebanese village to explore the work of Charbel Abou Khalil, software engineer: the career road, projects, skills and contact.">
+  <title>Charbel Abou Khalil · Senior Full Stack Engineer</title>
+  <meta name="description" content="Drive a little car through a Lebanese village to explore the work of Charbel Abou Khalil, senior full stack engineer (.NET, Angular, AWS and Azure): the career road, projects, skills and contact.">
   <meta name="theme-color" content="#D6ECF3">
   <link rel="canonical" href="https://charbelabou.github.io/">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Charbel Abou Khalil · Software Engineer">
-  <meta property="og:description" content="An interactive portfolio: drive through a little Lebanese village, from today's job back to the first line of code.">
+  <meta property="og:title" content="Charbel Abou Khalil · Senior Full Stack Engineer">
+  <meta property="og:description" content="An interactive portfolio: drive through a little Lebanese village, from today's job at BMB Group back to the first internship.">
   <meta property="og:url" content="https://charbelabou.github.io/">
   <meta property="og:image" content="https://charbelabou.github.io/img/og-village.png">
   <meta property="og:image:width" content="1200">
@@ -165,7 +165,7 @@
     .road {
       position: fixed; z-index: 5; left: 50%;
       bottom: calc(16px + var(--sb));
-      width: min(560px, calc(100vw - 460px));
+      width: min(520px, calc(100vw - 820px));
       padding: 10px 18px 12px; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow);
       opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s ease, transform .3s ease; pointer-events: none;
     }
@@ -197,10 +197,10 @@
     .card-head, .card-body { display: grid; gap: 12px; align-content: start; }
     .card-more { display: none; justify-self: start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--paper-2); font-weight: 700; font-size: 13px; cursor: pointer; }
     .card .next { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 4px; border-top: 1px solid var(--line); }
-    .card .next svg { width: 15px; height: 15px; }
+    .card .next svg { width: 15px; height: 15px; flex: none; }
     .card-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; cursor: pointer; }
     .card-x svg { width: 18px; height: 18px; }
-    .who, .proj { display: flex; align-items: center; gap: 14px; }
+    .who, .proj { display: flex; align-items: center; gap: 14px; padding-right: 40px; }
     .proj h2 { padding-right: 0; }
     .facts { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--paper-2); }
     .facts div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
@@ -321,7 +321,7 @@
     <header class="top">
       <a class="brand" href="#resume" data-go="about" aria-label="About me">
         <span class="avatar" data-bind="initials">CA</span>
-        <span><strong data-bind="name">Charbel Abou Khalil</strong><small data-bind="role">Software Engineer</small></span>
+        <span><strong data-bind="name">Charbel Abou Khalil</strong><small data-bind="role">Senior Full Stack Engineer</small></span>
       </a>
       <nav class="tools" aria-label="Village">
         <button class="pill" id="btn-places" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="txt">Places</span></button>
@@ -354,8 +354,8 @@
     <div class="intro-card">
       <p class="eyebrow">Interactive portfolio</p>
       <h1 data-bind="name">Charbel Abou Khalil</h1>
-      <p class="role" data-bind="roleLoc">Software Engineer · Lebanon</p>
-      <p>Take the little car for a spin around a Lebanese village. Visit the projects street and the skills ring, then follow the career road from today back to where it all started.</p>
+      <p class="role" data-bind="roleLoc">Senior Full Stack Engineer · Kahaleh, Lebanon</p>
+      <p>Take the little car for a spin around a Lebanese village. Visit the projects street and the skills ring, then follow the career road from today back to my first internship.</p>
       <p class="note" id="intro-note" hidden>This browser can't show the 3D village, but everything is in the résumé.</p>
       <div class="row">
         <button class="btn" id="start" type="button" disabled>Building the village…</button>
@@ -400,7 +400,7 @@
 
   <noscript>
     <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#FFF8EC;font:16px/1.5 system-ui,sans-serif;text-align:center">
-      <p><strong>Charbel Abou Khalil</strong>, software engineer.<br>This portfolio is an interactive 3D village and needs JavaScript.<br><a href="https://github.com/charbelabou">GitHub</a> · <a href="https://charbelabou.github.io/apps/">Apps</a></p>
+      <p><strong>Charbel Abou Khalil</strong>, senior full stack engineer.<br>This portfolio is an interactive 3D village and needs JavaScript.<br><a href="https://github.com/charbelabou">GitHub</a> · <a href="https://charbelabou.github.io/apps/">Apps</a></p>
     </div>
   </noscript>
 </body>

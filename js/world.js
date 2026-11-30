@@ -11,7 +11,7 @@ export const BOUNDS = 150;            // the car stays inside this radius around
 const FLAT = 165;                     // the ground is flat up to here, then rises into hills
 
 const PAPER = '#FFF8EC', INK = '#2B211C', MUTED = '#7A6A5E', STONE = '#DCCDB0', WOOD = '#7A5236';
-const WORK_COLORS = ['#3F7CAC', '#E0A33B', '#5B9E6E', '#C2553A', '#7A5EA8'];
+const WORK_COLORS = ['#3F7CAC', '#7A5EA8', '#C2553A', '#4E8C9E', '#B5651D'];   // one per employer, in order of appearance
 
 export function heightAt(x, z) {
   const r = Math.hypot(x - CENTER.x, z - CENTER.z);
@@ -27,12 +27,25 @@ function mat(color, extra = {}) {
   return matCache.get(key);
 }
 
-function yearsOf(item) {
+// Dates as shown on signs and cards: "Jul 2025 – Present", "2024", or the entry's own `when`.
+export function yearsOf(item) {
+  if (item.when) return item.when;
   if (item.type === 'origin' || !item.end) return item.start;
   if (item.start === item.end) return item.start;
   return `${item.start} – ${item.end}`;
 }
-export { yearsOf };
+export const yearOf = (s) => (String(s).match(/\d{4}/) || [String(s)])[0];
+// One short label per stop for the road and the progress bar; repeats of the previous year are left blank.
+export function roadYears(items) {
+  let prev = null;
+  return items.map((it) => {
+    const y = it.end === 'Present' ? 'NOW' : yearOf(it.start || it.end);
+    const out = y === prev ? '' : y;
+    prev = y;
+    return out;
+  });
+}
+export const KIND_COLORS = { teaching: '#5B9E6E', certification: '#E0A33B', education: '#2F5D8A', origin: '#C4532F' };
 
 // ─────────────────────────────────────────────────────────────────────────────
 export function buildWorld(scene, data, images) {
@@ -311,12 +324,15 @@ export function buildWorld(scene, data, images) {
   const uOf = (i) => (items.length === 1 ? U0 : U0 + (U1 - U0) * (i / (items.length - 1)));
   const workCount = items.filter((it) => it.type === 'work').length;
   let workIdx = 0;
+  const orgColor = new Map();
+  const decals = roadYears(items);
 
   items.forEach((item, i) => {
     const u = uOf(i);
     const p = pointOnRoad(u);
     const side = i % 2 === 0 ? 1 : -1;
-    const accent = item.type === 'work' ? WORK_COLORS[workIdx % WORK_COLORS.length] : item.type === 'education' ? '#2F5D8A' : '#C4532F';
+    if (item.type === 'work' && !orgColor.has(item.org)) orgColor.set(item.org, WORK_COLORS[orgColor.size % WORK_COLORS.length]);
+    const accent = item.type === 'work' ? orgColor.get(item.org) : KIND_COLORS[item.type] || '#C4532F';
 
     // landmark
     const off = ROAD_W / 2 + 11;
@@ -329,11 +345,16 @@ export function buildWorld(scene, data, images) {
       boxCol(lx, lz, 9.4, 7.4, face, `office (${item.org})`);
       block(lx, lz, 8);
       workIdx++;
-    } else if (item.type === 'education') {
+    } else if (item.type === 'education' || item.type === 'teaching') {
       height = 9;
       landmark = hall({ accent });
-      boxCol(lx + Math.sin(face) * 0.4, lz + Math.cos(face) * 0.4, 13.6, 10.4, face, `school (${item.org})`);
+      boxCol(lx + Math.sin(face) * 0.4, lz + Math.cos(face) * 0.4, 13.6, 10.4, face, `${item.type === 'teaching' ? 'academy' : 'university'} (${item.org})`);
       block(lx, lz, 9);
+    } else if (item.type === 'certification') {
+      height = 8;
+      landmark = badge({ accent });
+      boxCol(lx, lz, 3.8, 3.8, face, `certification monument (${item.title})`);
+      block(lx, lz, 4.5);
     } else {
       height = 6;
       landmark = origin(helloTex());
@@ -354,16 +375,18 @@ export function buildWorld(scene, data, images) {
     circleCol(bx + Math.cos(boardRot) * 2.7, bz - Math.sin(boardRot) * 2.7, 0.4, `sign post (${item.org})`);
     circleCol(bx - Math.cos(boardRot) * 2.7, bz + Math.sin(boardRot) * 2.7, 0.4, `sign post (${item.org})`);
 
-    // the year painted on the road just before the stop
-    const yp = pointOnRoad(u - 9 / roadLen);
-    const txt = groundText(item.end === 'Present' ? 'NOW' : item.start, { width: 6.2 });
-    txt.position.set(yp.x, 0.09, yp.z);
-    txt.rotation.y = Math.atan2(-yp.tx, -yp.tz);
-    scene.add(txt);
+    // the year painted on the road just before the stop (only when it changes)
+    if (decals[i]) {
+      const yp = pointOnRoad(u - 9 / roadLen);
+      const txt = groundText(decals[i], { width: 6.2 });
+      txt.position.set(yp.x, 0.09, yp.z);
+      txt.rotation.y = Math.atan2(-yp.tx, -yp.tz);
+      scene.add(txt);
+    }
 
     landmark.position.y = -(height + 2);
     sign.position.y = -7;
-    milestones.push({ i, item, u, x: p.x, z: p.z, landmark, sign, height, revealed: false, t: 0, lx, lz, accent });
+    milestones.push({ i, item, u, x: p.x, z: p.z, landmark, sign, height, revealed: false, t: 0, lx, lz, accent, decal: decals[i] });
     minimap.pois.push({ x: p.x, z: p.z, color: accent, r: 3.2, id: `m${i}`, milestone: i });
 
     zones.push({
@@ -379,7 +402,7 @@ export function buildWorld(scene, data, images) {
     const pos = [], idx = [];
     const step = 4.5, dash = 2.2;
     let v = 0;
-    const painted = milestones.map((m) => m.u * roadLen - 9);
+    const painted = milestones.filter((m) => m.decal).map((m) => m.u * roadLen - 9);
     for (let s = 8; s < roadLen - 4; s += step) {
       if (painted.some((y) => Math.abs(y - s) < 5.5)) continue;
       for (const d of [s, s + dash]) {
@@ -426,15 +449,24 @@ export function buildWorld(scene, data, images) {
     minimap.pois.push({ x: C.x, z: C.z, color: '#3F7CAC', r: 4.5, id: 'skills' });
     zones.push({ id: 'skills', kind: 'skills', title: 'Skills', sub: `${data.skills.length} groups`, x: C.x, z: C.z, r: 3.5, spawn: { x: C.x + toSquare.x * 2, z: C.z + toSquare.z * 2, h: headingTo(toSquare.x, toSquare.z, 0, 0) } });
 
+    // Each group gets an arc sized to its number of skills, leaving a clear opening for the lane.
     const gap = Math.atan2(toSquare.z, toSquare.x);
     const n = data.skills.length;
-    const ring = 13;
+    const PITCH = 2.1, PAD = 2.6, OPENING = 9;
+    const arcs = data.skills.map((g) => g.items.length * PITCH + PAD);
+    const need = arcs.reduce((a, b) => a + b, 0) + OPENING;
+    const ring = Math.min(15.5, Math.max(13, need / (Math.PI * 2)));
+    const extra = Math.max(0, (Math.PI * 2 * ring - need) / n);
+    let along = OPENING / 2;
     const parts = [];
     data.skills.forEach((grp, gi) => {
-      const a = gap + (gi + 0.5) * (Math.PI * 2 / n);
+      const arc = arcs[gi] + extra;
+      const a = gap + (along + arc / 2) / ring;
+      along += arc;
       const dx = Math.cos(a), dz = Math.sin(a);
       const gx = C.x + dx * ring, gz = C.z + dz * ring;
       const tx = -dz, tz = dx;
+      const top = Math.max(...grp.items.map((sk) => clamp(Math.round(sk.level), 1, 5)));
       grp.items.forEach((sk, k) => {
         const o = (k - (grp.items.length - 1) / 2) * 2.1;
         const px = gx + tx * o, pz = gz + tz * o;
@@ -445,10 +477,10 @@ export function buildWorld(scene, data, images) {
         parts.push([new THREE.BoxGeometry(1.6, 0.18, 1.6), shade(grp.color, -0.22), mat4(px, 0.09, pz, 0, -a, 0)]);
         boxCol(px, pz, 1.6, 1.6, -a, `skill pillar (${sk.name})`);
         const s = labelSprite(sk.name, { height: 0.8, font: FONT, weight: 700 });
-        s.position.set(px, lvl * 0.95 + 0.35, pz);
+        s.position.set(px, top * 0.95 + 0.35 + (k % 2) * 0.95, pz);      // two staggered rows over the group, so long names never overlap
         scene.add(s);
       });
-      const gt = groundText(grp.group.toUpperCase(), { width: 7.5, color: shade(grp.color, -0.12) });
+      const gt = groundText(grp.group.toUpperCase(), { width: Math.min(7.5, arc * 0.85), color: shade(grp.color, -0.12) });
       gt.position.set(C.x + dx * (ring - 4.2), 0.1, C.z + dz * (ring - 4.2));
       gt.rotation.y = Math.atan2(-dx, -dz);
       scene.add(gt);
@@ -860,6 +892,31 @@ function hall({ accent }) {
   return g;
 }
 
+// A medal on a stone plinth, with a little cloud above it.
+function badge({ accent }) {
+  const star = new THREE.Shape();
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 ? 0.32 : 0.75, a = Math.PI / 2 + (k * Math.PI) / 5;
+    if (k) star.lineTo(Math.cos(a) * r, Math.sin(a) * r); else star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const parts = [
+    [new THREE.BoxGeometry(3.6, 0.5, 3.6), shade(STONE, -0.06), mat4(0, 0.25, 0)],
+    [new THREE.BoxGeometry(2.8, 1.6, 2.8), STONE, mat4(0, 1.3, 0)],
+    [new THREE.BoxGeometry(3.1, 0.25, 3.1), '#E2D7C1', mat4(0, 2.2, 0)],
+    [new THREE.BoxGeometry(0.7, 1.7, 0.12), '#2F5D8A', mat4(-0.5, 3.1, -0.1, 0, 0, 0.32)],
+    [new THREE.BoxGeometry(0.7, 1.7, 0.12), '#2F5D8A', mat4(0.5, 3.1, -0.1, 0, 0, -0.32)],
+    [new THREE.CylinderGeometry(1.55, 1.55, 0.4, 24), accent, mat4(0, 4.5, 0, Math.PI / 2, 0, 0)],
+    [new THREE.CylinderGeometry(1.15, 1.15, 0.46, 24), shade(accent, 0.12), mat4(0, 4.5, 0, Math.PI / 2, 0, 0)],
+    [new THREE.ExtrudeGeometry(star, { depth: 0.08, bevelEnabled: false }), '#FFFFFF', mat4(0, 4.5, 0.23)],
+    [new THREE.IcosahedronGeometry(0.85, 0), '#FFFFFF', mat4(-0.75, 6.75, 0)],
+    [new THREE.IcosahedronGeometry(1.05, 0), '#FFFFFF', mat4(0.15, 7.05, 0)],
+    [new THREE.IcosahedronGeometry(0.75, 0), '#FFFFFF', mat4(0.95, 6.7, 0)],
+  ];
+  const g = new THREE.Group();
+  g.add(vcMesh(parts));
+  return g;
+}
+
 function origin(screenTex) {
   const g = new THREE.Group();
   const S = 1.7;
@@ -980,7 +1037,7 @@ function milestoneTex(item, i, n, accent) {
   const [c, ctx] = makeCanvas(1024, 640);
   ctx.fillStyle = PAPER; rr(ctx, 0, 0, 1024, 640, 30); ctx.fill();
   ctx.fillStyle = accent; rr(ctx, 0, 0, 1024, 116, 30); ctx.fill(); ctx.fillRect(0, 60, 1024, 56);
-  const kind = item.type === 'work' ? 'EXPERIENCE' : item.type === 'education' ? 'EDUCATION' : 'THE BEGINNING';
+  const kind = { work: 'EXPERIENCE', teaching: 'TEACHING', certification: 'CERTIFICATION', education: 'EDUCATION' }[item.type] || 'THE BEGINNING';
   ctx.fillStyle = '#FFFFFF'; ctx.font = `700 44px ${FONT}`; ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; ctx.fillText(kind, 52, 60);
   ctx.textAlign = 'right'; ctx.fillText(`${i + 1} / ${n}`, 972, 60);
