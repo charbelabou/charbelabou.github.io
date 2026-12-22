@@ -1,14 +1,18 @@
 # charbelabou.github.io
 
-An interactive portfolio: drive a little car through a low-poly Lebanese village.
+My portfolio. The front page (`/`) is one static, script-free page. **Drive my portfolio** opens `/village/`: a little car in a low-poly Lebanese village.
+
+## The village
 
 - **Career road**: starts at the village square with today's job and runs back in time to where it all started. Each stop rises out of the ground as you approach, with its year painted on the road. Offices grow taller with seniority; education stops are columned halls.
 - **Personal projects**: a street with one shop per project, signed in the project's own colours and typeface.
 - **Skills ring**: one pillar per skill; the taller the pillar, the higher the level. Names appear when you drive up to a group.
 - **About me** (the house with the balcony) and **Contact** (the post office with the giant mailbox).
-- **Places** jumps anywhere, and **Résumé** shows everything as a short, readable page. `/#resume` links straight to it.
+- **Places** jumps anywhere, and **Résumé** shows everything as a short, readable page. `/village/#resume` links straight to it.
 
 ## Editing the content
+
+**The front page is plain HTML: edit `index.html` directly.** It does not read `js/data.js`, so when a job, project or skill changes, update both.
 
 Everything the village shows comes from **`js/data.js`**: profile, links, career and education, projects and skills. Edit it and reload; the 3D world, the cards and the résumé all rebuild from it.
 
@@ -24,7 +28,9 @@ The content comes from the CV (BMB Group, inmind.ai, BMW Group, Antonine Univers
 
 | Path | What it does |
 | --- | --- |
-| `index.html` | Page, styles, HUD, dialogs |
+| `index.html` | Front page: all its text and styles |
+| `village/index.html` | Village page, styles, HUD, dialogs |
+| `img/village-*.webp` | Front page picture, rendered from the village (wide, and tall for phones) |
 | `js/data.js` | All the content |
 | `js/world.js` | Terrain, roads, buildings, career road, zones |
 | `js/car.js` | Car model, arcade physics, dust |
@@ -32,15 +38,15 @@ The content comes from the CV (BMB Group, inmind.ai, BMW Group, Antonine Univers
 | `js/main.js` | Renderer, lights, camera, input, game loop |
 | `lib/three/` | three.js r180, vendored (MIT) |
 
-Add `?colliders` to the URL (e.g. `https://charbelabou.github.io/?colliders`) to open the collider check: every collision shape is drawn on the ground, **Top view** looks straight down, clicking an outline flags it, **Flag car spot** pins where the car got stuck, and **Copy report** copies a list with names and coordinates. The village is seeded, so coordinates point to the same object on every visit. Flags are kept in the browser until cleared. The code lives in `js/debug.js` and only loads in this mode.
+Add `?colliders` to the URL (e.g. `https://charbelabou.github.io/village/?colliders`) to open the collider check: every collision shape is drawn on the ground, **Top view** looks straight down, clicking an outline flags it, **Flag car spot** pins where the car got stuck, and **Copy report** copies a list with names and coordinates. The village is seeded, so coordinates point to the same object on every visit. Flags are kept in the browser until cleared. The code lives in `js/debug.js` and only loads in this mode.
 
-No build step: GitHub Pages serves the files as they are. After changing anything in `js/`, bump every `?v=` number at the end of the `<head>` in `index.html`, or returning visitors can get a mix of old and new files for up to 10 minutes. To run it locally:
+No build step: GitHub Pages serves the files as they are. After changing anything in `js/`, bump every `?v=` number at the end of the `<head>` in `village/index.html`, or returning visitors can get a mix of old and new files for up to 10 minutes. To run it locally:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-then open http://localhost:8000.
+then open http://localhost:8000 (or http://localhost:8000/village/).
 
 ## Controls
 

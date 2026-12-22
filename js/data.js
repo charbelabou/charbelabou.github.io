@@ -149,7 +149,7 @@ export const projects = [
     id: 'kezbe-bayda',
     name: 'Kezbe Bayda',
     tagline: 'The game show of lies',
-    icon: 'img/kezbe-bayda.png',
+    icon: '/img/kezbe-bayda.png',
     font: 'Bowlby One',
     colors: { wall: '#7C1428', accent: '#FFC83D', trim: '#FFF1D6', signBg: '#2A0710', signText: '#FFC83D' },
     links: [
@@ -161,7 +161,7 @@ export const projects = [
     id: 'massela',
     name: 'Massela',
     tagline: 'Lebanese charades',
-    icon: 'img/massela.png',
+    icon: '/img/massela.png',
     font: 'Titan One',
     colors: { wall: '#C8261C', accent: '#0E2B3F', trim: '#FFF8EC', signBg: '#0E2B3F', signText: '#FFFFFF' },
     links: [
