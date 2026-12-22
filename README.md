@@ -3,7 +3,7 @@
 An interactive portfolio: drive a little car through a low-poly Lebanese village.
 
 - **Career road**: starts at the village square with today's job and runs back in time to where it all started. Each stop rises out of the ground as you approach, with its year painted on the road. Offices grow taller with seniority; education stops are columned halls.
-- **Projects Street**: one shop per project, signed in the project's own colours and typeface.
+- **Personal projects**: a street with one shop per project, signed in the project's own colours and typeface.
 - **Skills ring**: one pillar per skill; the taller the pillar, the higher the level. Names appear when you drive up to a group.
 - **About me** (the house with the balcony) and **Contact** (the post office with the giant mailbox).
 - **Places** jumps anywhere, and **Résumé** shows everything as a short, readable page. `/#resume` links straight to it.

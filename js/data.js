@@ -143,7 +143,7 @@ export const timeline = [
   },
 ];
 
-// Personal projects. Each one becomes a shop on Projects Street.
+// Personal projects. Each one becomes a shop on the street.
 export const projects = [
   {
     id: 'kezbe-bayda',
@@ -168,17 +168,6 @@ export const projects = [
       { label: 'App Store', url: 'https://apps.apple.com/app/id6757847836', icon: 'appstore' },
     ],
     note: 'Android coming soon',
-  },
-  {
-    id: 'village',
-    name: 'This village',
-    tagline: 'Built with three.js',
-    icon: null,
-    font: 'Bowlby One',
-    colors: { wall: '#EADCC0', accent: '#C4532F', trim: '#FFF8EC', signBg: '#C4532F', signText: '#FFF8EC', ui: '#C4532F' },
-    links: [
-      { label: 'Source', url: 'https://github.com/charbelabou/charbelabou.github.io', icon: 'github' },
-    ],
   },
 ];
 

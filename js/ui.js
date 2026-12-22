@@ -182,7 +182,7 @@ export class UI {
     const { profile, projects } = this.data;
     switch (z.kind) {
       case 'welcome': {
-        const go = [['m0', 'Career road', '#55575E'], [`p-${projects[0]?.id}`, 'Projects', '#7C1428'], ['skills', 'Skills', '#3F7CAC'], ['about', 'About me', '#C4532F'], ['contact', 'Contact', '#2F5D8A']];
+        const go = [['m0', 'Career road', '#55575E'], [`p-${projects[0]?.id}`, 'Personal projects', '#7C1428'], ['skills', 'Skills', '#3F7CAC'], ['about', 'About me', '#C4532F'], ['contact', 'Contact', '#2F5D8A']];
         return [
           `<h2>Hi, I'm ${esc(profile.firstName)}</h2>
           <p>${esc(profile.tagline)}</p>
@@ -266,13 +266,13 @@ export class UI {
     const village = [
       row(z('welcome'), '#C4532F', 'Village square'),
       row(z('about'), '#C4532F', 'About me'),
-      ...this.data.projects.map((p) => row(z(`p-${p.id}`), p.colors.ui || p.colors.wall, p.name)),
       row(z('skills'), '#3F7CAC', 'Skills'),
       row(z('contact'), '#2F5D8A', 'Contact'),
     ].join('');
+    const personal = this.data.projects.map((p) => row(z(`p-${p.id}`), p.colors.ui || p.colors.wall, p.name)).join('');
     const year = (it) => (it.end === 'Present' ? 'Now' : yearOf(it.start || it.end));
     const road = this.world.milestones.map((m) => row(z(`m${m.i}`), m.accent, m.item.short || m.item.org, year(m.item))).join('');
-    this.$('places-list').innerHTML = `<h3>Village</h3><ul class="places">${village}</ul><h3>Career road</h3><ul class="places">${road}</ul>`;
+    this.$('places-list').innerHTML = `<h3>Village</h3><ul class="places">${village}</ul><h3>Personal projects</h3><ul class="places">${personal}</ul><h3>Career road</h3><ul class="places">${road}</ul>`;
   }
 
   // ── résumé ────────────────────────────────────────────────────────────────
@@ -296,7 +296,7 @@ export class UI {
       <p class="lede">${esc(profile.tagline)}</p>
       ${this.linksHTML(profile.links)}
       <section><h2>Experience</h2><ol class="entries">${work.map(entry).join('')}</ol></section>
-      <section><h2>Projects</h2><ul class="cv-projects">${projects.map((p) => `<li>${this.iconHTML(p)}<div><h4>${esc(p.name)}</h4><p class="muted">${esc(p.tagline)}</p></div>${this.linksHTML(p.links)}</li>`).join('')}</ul></section>
+      <section><h2>Personal projects</h2><ul class="cv-projects">${projects.map((p) => `<li>${this.iconHTML(p)}<div><h4>${esc(p.name)}</h4><p class="muted">${esc(p.tagline)}</p></div>${this.linksHTML(p.links)}</li>`).join('')}</ul></section>
       <section><h2>Skills</h2><dl class="cv-skills">${skills.map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.items.map((s) => esc(s.name)).join(', ')}</dd></div>`).join('')}
         ${profile.spoken?.length ? `<div><dt>Languages</dt><dd>${profile.spoken.map(([k, v]) => `${esc(k)} (${esc(v.toLowerCase())})`).join(', ')}</dd></div>` : ''}</dl></section>
       ${study.length ? `<section><h2>Education</h2><ol class="entries">${study.map(entry).join('')}</ol></section>` : ''}`;

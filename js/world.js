@@ -423,8 +423,8 @@ export function buildWorld(scene, data, images) {
     m.receiveShadow = true;
     scene.add(m);
   }
-  // ── Projects Street ───────────────────────────────────────────────────────
-  label('Projects', 20, 8.5, 0, { dot: '#7C1428' });
+  // ── Personal projects street ───────────────────────────────────────────────────────
+  label('Personal projects', 20, 8.5, 0, { dot: '#7C1428' });
   const shopSpots = [[26, -11.2, 0], [42, 11.2, Math.PI], [58, -11.2, 0], [74 - 2, 11.2, Math.PI], [86, -11.2, 0]];
   data.projects.forEach((proj, k) => {
     const [x, z, rot] = shopSpots[k % shopSpots.length];
@@ -548,7 +548,7 @@ export function buildWorld(scene, data, images) {
     g.add(vcMesh([[new THREE.CylinderGeometry(0.16, 0.2, 5.6, 6), WOOD, mat4(0, 2.8, 0)], [new THREE.ConeGeometry(0.28, 0.4, 6), '#C4532F', mat4(0, 5.8, 0)]]));
     const targets = [
       ['Career road', 0, -30, '#55575E'],
-      ['Projects', 30, 0, '#7C1428'],
+      ['Personal projects', 30, 0, '#7C1428'],
       ['Skills', SKILLS_C.x, SKILLS_C.z, '#3F7CAC'],
       ['About me', HOME.x, HOME.z, '#C4532F'],
       ['Contact', CONTACT.x, CONTACT.z, '#2F5D8A'],
