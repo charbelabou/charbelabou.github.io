@@ -209,11 +209,12 @@ async function boot() {
 
     if (mode === 'drive') {
       const rp = world.roadProgress(car.pos.x, car.pos.z);
-      ui.setZone(world.findZone(car.pos.x, car.pos.z, rp));
-      ui.setRoad(rp.dist < 26, rp.f, world.milestones);
+      const zone = world.findZone(car.pos.x, car.pos.z, rp);
+      ui.setZone(zone);
+      ui.setRoad(rp.dist < 10 && zone?.kind !== 'welcome', rp.f, world.milestones);
       ui.drawMinimap(car, world.milestones);
       debug?.update();
-      if (hintTimer && performance.now() - hintTimer > 9000) document.body.classList.add('hint-done');
+      if (hintTimer && performance.now() - hintTimer > 6000) document.body.classList.add('hint-done');
     }
 
     renderer.render(scene, camera);

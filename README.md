@@ -4,9 +4,9 @@ An interactive portfolio: drive a little car through a low-poly Lebanese village
 
 - **Career road**: starts at the village square with today's job and runs back in time to where it all started. Each stop rises out of the ground as you approach, with its year painted on the road. Offices grow taller with seniority; education stops are columned halls.
 - **Projects Street**: one shop per project, signed in the project's own colours and typeface.
-- **Skills ring**: one pillar per skill; the taller the pillar, the higher the level.
+- **Skills ring**: one pillar per skill; the taller the pillar, the higher the level. Names appear when you drive up to a group.
 - **About me** (the house with the balcony) and **Contact** (the post office with the giant mailbox).
-- **Places** jumps anywhere, and **Résumé** shows everything as a plain, readable page. `/#resume` links straight to it.
+- **Places** jumps anywhere, and **Résumé** shows everything as a short, readable page. `/#resume` links straight to it.
 
 ## Editing the content
 
@@ -14,6 +14,7 @@ Everything the village shows comes from **`js/data.js`**: profile, links, career
 
 The content comes from the CV (BMB Group, inmind.ai, BMW Group, Antonine University, AWS certifications). The skill levels (1 to 5) are estimates to adjust.
 
+- Keep it short: cards and the résumé show each stop's one-line `summary`; `highlights` and `tags` stay folded behind **More**. `short` is the name in the Places menu.
 - `timeline` is newest first. `type` is `work` (an office that grows taller with newer roles), `teaching` (a classroom), `certification` (a medal monument), `education` (a university hall) or `origin`. Dates can be written like `Jul 2025`; `when` overrides what the signs show. Any number of entries works; the stops spread out along the road, and a year is painted on the road whenever it changes.
 - `projects` become shops. Give each one an `icon` (a square image in `img/`), a `font` and `colors`. Up to five fit on the street.
 - `skills` groups become pillar clusters around the ring; `level` goes from 1 to 5.

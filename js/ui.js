@@ -22,8 +22,6 @@ export const ICONS = {
   arrow: stroke('<path d="M5 12h14M13 6l6 6-6 6"/>'),
 };
 
-const KIND = { work: 'Experience', teaching: 'Teaching', certification: 'Certification', education: 'Education', origin: 'The beginning' };
-
 export class UI {
   constructor(data) {
     this.data = data;
@@ -140,7 +138,6 @@ export class UI {
   }
 
   setCameraLabel(text) {
-    this.$('cam-label').textContent = text;
     this.$('btn-cam').setAttribute('aria-label', `Change camera (now: ${text})`);
   }
 
@@ -155,9 +152,10 @@ export class UI {
     const [head, body] = this.cardHTML(z);
     card.innerHTML = `<button class="card-x" type="button" aria-label="Close card">${ICONS.close}</button>
       <div class="card-head">${head}</div>
-      ${body.trim() ? `<div class="card-body" id="card-body">${body}</div>
-      <button class="card-more" type="button" aria-controls="card-body" aria-expanded="${this.cardOpen ? 'true' : 'false'}">${this.cardOpen ? 'Less' : 'More'}</button>` : ''}`;
-    card.classList.toggle('open', !!this.cardOpen);
+      ${body ? `<div class="card-body" id="card-body">${body}</div>
+      <button class="card-more" type="button" aria-controls="card-body" aria-expanded="false">More</button>` : ''}`;
+    this.cardOpen = false;
+    card.classList.remove('open');
     card.style.setProperty('--c', z.accent || z.project?.colors.ui || z.project?.colors.wall || z.group?.color || '#C4532F');
     card.hidden = false;
     card.classList.remove('in');
@@ -179,72 +177,62 @@ export class UI {
     document.body.classList.remove('has-card');
   }
 
-  // Each card has a short head (always visible) and a body that phones fold behind "More".
+  // Each card is a short head (always visible) and an optional body folded behind "More".
   cardHTML(z) {
-    const { profile, timeline, projects, skills } = this.data;
+    const { profile, projects } = this.data;
     switch (z.kind) {
       case 'welcome': {
         const go = [['m0', 'Career road', '#55575E'], [`p-${projects[0]?.id}`, 'Projects', '#7C1428'], ['skills', 'Skills', '#3F7CAC'], ['about', 'About me', '#C4532F'], ['contact', 'Contact', '#2F5D8A']];
         return [
-          `<p class="eyebrow"><span class="dot"></span>Village square</p>
-          <h2>Hi, I'm ${esc(profile.firstName)}</h2>
-          <p class="lede">${esc(profile.tagline)}</p>`,
-          `<p class="muted">Drive anywhere, or jump straight to a place:</p>
+          `<h2>Hi, I'm ${esc(profile.firstName)}</h2>
+          <p>${esc(profile.tagline)}</p>
           <div class="go">${go.map(([id, t, c]) => `<button type="button" class="chip-btn" data-go="${esc(id)}" style="--c:${c}"><span class="dot"></span>${esc(t)}</button>`).join('')}</div>`,
+          '',
         ];
       }
       case 'about':
         return [
-          `<div class="who"><span class="avatar big">${esc(profile.initials)}</span><div><h2>${esc(profile.name)}</h2><p class="muted">${esc(profile.role)} · ${esc(profile.location)}</p></div></div>`,
-          `${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}
-          <dl class="facts">${profile.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          `<div class="who"><span class="avatar big">${esc(profile.initials)}</span><div><h2>${esc(profile.name)}</h2><p class="muted">${esc(profile.location)}</p></div></div>
+          <p>${esc(profile.about)}</p>
           ${this.linksHTML(profile.links)}`,
+          '',
         ];
       case 'contact':
         return [
-          `<p class="eyebrow"><span class="dot"></span>Contact</p>
-          <h2>Say hello</h2>
+          `<h2>Say hello</h2>
           ${this.linksHTML(profile.links, true)}`,
-          '<p>Questions, ideas or work: these are the best ways to reach me.</p>',
+          '',
         ];
       case 'project': {
         const p = z.project;
         return [
-          `<div class="proj">${this.iconHTML(p)}<div><p class="eyebrow">Project</p><h2>${esc(p.name)}</h2><p class="muted">${esc(p.tagline)}</p></div></div>`,
-          `<p>${esc(p.description)}</p>
-          ${this.tagsHTML(p.tags)}
+          `<div class="proj">${this.iconHTML(p)}<div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.tagline)}</p></div></div>
           ${this.linksHTML(p.links)}
           ${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ''}`,
+          '',
         ];
       }
       case 'skills':
         return [
-          `<p class="eyebrow"><span class="dot"></span>Skills</p><h2>The skills ring</h2>
-          <p class="muted">Each pillar is a skill; the taller it is, the more I use it. Drive up to a group for details.</p>`,
-          skills.map((g) => `<h3 style="--c:${g.color}"><span class="dot"></span>${esc(g.group)}</h3>${this.tagsHTML(g.items.map((s) => s.name))}`).join(''),
+          `<h2>Skills</h2>
+          <p class="muted">Taller means stronger. Drive up to a colour.</p>`,
+          '',
         ];
       case 'skill-group': {
         const g = z.group;
         return [
-          `<p class="eyebrow"><span class="dot"></span>Skills</p><h2>${esc(g.group)}</h2>`,
-          `<ul class="levels">${g.items.map((s) => this.levelHTML(s, g.color)).join('')}</ul>`,
+          `<h2>${esc(g.group)}</h2>
+          <ul class="levels">${g.items.map((s) => this.levelHTML(s, g.color)).join('')}</ul>`,
+          '',
         ];
       }
       case 'milestone': {
-        const it = z.item, i = z.index, n = timeline.length;
-        const nx = timeline[i + 1];
-        const next = nx
-          ? `<span>Next stop: ${esc(yearOf(nx.start || nx.end))} · ${esc(nx.title)}</span>${ICONS.arrow}`
-          : 'This is where the road starts. Turn around to drive back to today.';
+        const it = z.item;
         return [
-          `<p class="eyebrow"><span class="dot"></span>${KIND[it.type] || 'Milestone'} · ${i + 1} of ${n}</p>
-          <p class="years">${esc(yearsOf(it))}</p>
-          <h2>${esc(it.title)}</h2>
-          <p class="muted">${esc([it.org, it.location].filter(Boolean).join(' · '))}</p>`,
-          `${it.summary ? `<p>${esc(it.summary)}</p>` : ''}
-          ${it.highlights?.length ? `<ul class="bullets">${it.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
-          ${this.tagsHTML(it.tags)}
-          <p class="next">${next}</p>`,
+          `<p class="years">${esc(yearsOf(it))}</p>
+          <div><h2>${esc(it.title)}</h2><p class="muted">${esc(it.org)}</p></div>
+          ${it.summary ? `<p>${esc(it.summary)}</p>` : ''}`,
+          this.detailsHTML(it),
         ];
       }
       default:
@@ -256,6 +244,10 @@ export class UI {
     return p.icon
       ? `<img class="${cls}" src="${esc(p.icon)}" alt="" width="64" height="64">`
       : `<span class="${cls} icon-fallback" style="background:${p.colors.signBg};color:${p.colors.signText}">3D</span>`;
+  }
+  // The long version of a career stop: only shown when someone asks for it.
+  detailsHTML(it) {
+    return it.highlights?.length ? `<ul class="bullets">${it.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>${this.tagsHTML(it.tags)}` : '';
   }
   tagsHTML(tags) { return tags?.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; }
   levelHTML(s, color) {
@@ -270,44 +262,44 @@ export class UI {
   // ── places menu ───────────────────────────────────────────────────────────
   buildPlaces() {
     const z = (id) => this.zoneById.get(id);
-    const row = (zone, color, title, sub) => zone ? `<li><button type="button" data-go="${esc(zone.id)}" style="--c:${color}"><span class="dot"></span><span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ICONS.arrow}</button></li>` : '';
+    const row = (zone, color, title, sub) => zone ? `<li><button type="button" data-go="${esc(zone.id)}" style="--c:${color}"><span class="dot"></span><span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button></li>` : '';
     const village = [
-      row(z('welcome'), '#C4532F', 'Village square', 'Where you start'),
-      ...this.data.projects.map((p) => row(z(`p-${p.id}`), p.colors.ui || p.colors.wall, p.name, `Project · ${p.tagline}`)),
-      row(z('skills'), '#3F7CAC', 'Skills ring', this.data.skills.map((g) => g.group).join(', ')),
-      row(z('about'), '#C4532F', 'About me', this.data.profile.role),
-      row(z('contact'), '#2F5D8A', 'Contact', 'Say hello'),
+      row(z('welcome'), '#C4532F', 'Village square'),
+      row(z('about'), '#C4532F', 'About me'),
+      ...this.data.projects.map((p) => row(z(`p-${p.id}`), p.colors.ui || p.colors.wall, p.name)),
+      row(z('skills'), '#3F7CAC', 'Skills'),
+      row(z('contact'), '#2F5D8A', 'Contact'),
     ].join('');
-    const road = this.world.milestones.map((m) => row(z(`m${m.i}`), m.accent, m.item.title, `${yearsOf(m.item)} · ${m.item.org}`)).join('');
-    this.$('places-list').innerHTML = `<h3>The village</h3><ul class="places">${village}</ul><h3>Career road <span class="muted">newest to oldest</span></h3><ul class="places">${road}</ul>`;
+    const year = (it) => (it.end === 'Present' ? 'Now' : yearOf(it.start || it.end));
+    const road = this.world.milestones.map((m) => row(z(`m${m.i}`), m.accent, m.item.short || m.item.org, year(m.item))).join('');
+    this.$('places-list').innerHTML = `<h3>Village</h3><ul class="places">${village}</ul><h3>Career road</h3><ul class="places">${road}</ul>`;
   }
 
   // ── résumé ────────────────────────────────────────────────────────────────
   buildResume() {
     const { profile, timeline, projects, skills } = this.data;
-    const entry = (it) => `<li class="entry">
+    const entry = (it) => {
+      const more = this.detailsHTML(it);
+      return `<li class="entry">
         <p class="when">${esc(yearsOf(it))}</p>
         <div><h4>${esc(it.title)}</h4><p class="muted">${esc([it.org, it.location].filter(Boolean).join(' · '))}</p>
         ${it.summary ? `<p>${esc(it.summary)}</p>` : ''}
-        ${it.highlights?.length ? `<ul class="bullets">${it.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
-        ${this.tagsHTML(it.tags)}</div></li>`;
+        ${more ? `<details><summary aria-label="More about ${esc(it.short || it.org)}">More</summary>${more}</details>` : ''}</div></li>`;
+    };
     const work = timeline.filter((t) => t.type === 'work' || t.type === 'teaching');
-    const edu = timeline.filter((t) => t.type === 'education');
-    const certs = timeline.filter((t) => t.type === 'certification');
+    const study = timeline.filter((t) => t.type === 'education' || t.type === 'certification');
     this.$('resume-body').innerHTML = `
       <header class="cv-head">
         <span class="avatar big">${esc(profile.initials)}</span>
         <div><h1 id="resume-title">${esc(profile.name)}</h1><p class="muted">${esc(profile.role)} · ${esc(profile.location)}</p></div>
       </header>
       <p class="lede">${esc(profile.tagline)}</p>
-      ${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}
       ${this.linksHTML(profile.links)}
       <section><h2>Experience</h2><ol class="entries">${work.map(entry).join('')}</ol></section>
-      ${edu.length ? `<section><h2>Education</h2><ol class="entries">${edu.map(entry).join('')}</ol></section>` : ''}
-      ${certs.length ? `<section><h2>Certifications</h2><ol class="entries">${certs.map(entry).join('')}</ol></section>` : ''}
-      <section><h2>Projects</h2><ul class="cv-projects">${projects.map((p) => `<li>${this.iconHTML(p)}<div><h4>${esc(p.name)} <span class="muted">· ${esc(p.tagline)}</span></h4><p>${esc(p.description)}</p>${this.tagsHTML(p.tags)}${this.linksHTML(p.links)}${p.note ? `<p class="muted small">${esc(p.note)}</p>` : ''}</div></li>`).join('')}</ul></section>
-      <section><h2>Skills</h2><div class="cv-skills">${skills.map((g) => `<div><h3 style="--c:${g.color}"><span class="dot"></span>${esc(g.group)}</h3><ul class="levels">${g.items.map((s) => this.levelHTML(s, g.color)).join('')}</ul></div>`).join('')}</div></section>
-      ${profile.spoken?.length ? `<section><h2>Languages</h2><dl class="facts spoken">${profile.spoken.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}`;
+      <section><h2>Projects</h2><ul class="cv-projects">${projects.map((p) => `<li>${this.iconHTML(p)}<div><h4>${esc(p.name)}</h4><p class="muted">${esc(p.tagline)}</p></div>${this.linksHTML(p.links)}</li>`).join('')}</ul></section>
+      <section><h2>Skills</h2><dl class="cv-skills">${skills.map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.items.map((s) => esc(s.name)).join(', ')}</dd></div>`).join('')}
+        ${profile.spoken?.length ? `<div><dt>Languages</dt><dd>${profile.spoken.map(([k, v]) => `${esc(k)} (${esc(v.toLowerCase())})`).join(', ')}</dd></div>` : ''}</dl></section>
+      ${study.length ? `<section><h2>Education</h2><ol class="entries">${study.map(entry).join('')}</ol></section>` : ''}`;
   }
 
   // ── career road progress ─────────────────────────────────────────────────

@@ -55,6 +55,7 @@ export function buildWorld(scene, data, images) {
   const roadSamples = [];        // keep-out along roads
   const zones = [];
   const bobbers = [];            // floating labels
+  const skillLabels = [];        // pillar names, shown up close
   const milestones = [];
   const clouds = [];
   const minimap = { lanes: [], road: [], pois: [] };
@@ -478,7 +479,9 @@ export function buildWorld(scene, data, images) {
         boxCol(px, pz, 1.6, 1.6, -a, `skill pillar (${sk.name})`);
         const s = labelSprite(sk.name, { height: 0.8, font: FONT, weight: 700 });
         s.position.set(px, top * 0.95 + 0.35 + (k % 2) * 0.95, pz);      // two staggered rows over the group, so long names never overlap
+        s.visible = false;      // named only once the car is near the group
         scene.add(s);
+        skillLabels.push({ s, x: gx, z: gz });
       });
       const gt = groundText(grp.group.toUpperCase(), { width: Math.min(7.5, arc * 0.85), color: shade(grp.color, -0.12) });
       gt.position.set(C.x + dx * (ring - 4.2), 0.1, C.z + dz * (ring - 4.2));
@@ -749,6 +752,7 @@ export function buildWorld(scene, data, images) {
   const update = (time, dt, car, active) => {
     sky.position.copy(car.camera.position);
     const events = [];
+    for (const l of skillLabels) l.s.visible = active && Math.hypot(car.pos.x - l.x, car.pos.z - l.z) < 11;
     for (const s of bobbers) s.position.y = s.userData.baseY + Math.sin(time * 1.6 + s.userData.phase) * 0.25;
     for (const c of clouds) {
       c.position.x += c.userData.v * dt;
@@ -1040,7 +1044,6 @@ function milestoneTex(item, i, n, accent) {
   const kind = { work: 'EXPERIENCE', teaching: 'TEACHING', certification: 'CERTIFICATION', education: 'EDUCATION' }[item.type] || 'THE BEGINNING';
   ctx.fillStyle = '#FFFFFF'; ctx.font = `700 44px ${FONT}`; ctx.textBaseline = 'middle';
   ctx.textAlign = 'left'; ctx.fillText(kind, 52, 60);
-  ctx.textAlign = 'right'; ctx.fillText(`${i + 1} / ${n}`, 972, 60);
   ctx.textAlign = 'left'; ctx.fillStyle = INK;
   const years = yearsOf(item);
   fitFont(ctx, years, 400, 100, DISPLAY, 920);
@@ -1049,7 +1052,7 @@ function milestoneTex(item, i, n, accent) {
   const lines = wrapText(ctx, item.title, 920, 2);
   lines.forEach((l, k) => ctx.fillText(l, 52, 320 + k * 68));
   ctx.fillStyle = MUTED; ctx.font = `500 44px ${FONT}`;
-  const sub = [item.org, item.location].filter(Boolean).join(' · ');
+  const sub = item.org;
   fitFont(ctx, sub, 500, 44, FONT, 920);
   ctx.fillText(sub, 52, 320 + lines.length * 68 + 46);
   return texFrom(c);

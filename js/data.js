@@ -10,17 +10,8 @@ export const profile = {
   initials: 'CA',
   role: 'Senior Full Stack Engineer',
   location: 'Kahaleh, Lebanon',
-  tagline: 'I build .NET, Angular and cloud systems for telecom and automotive, and Lebanese party games on the side.',
-  about: [
-    "I'm a senior full stack engineer. I've delivered scalable systems for the telecom and automotive industries with .NET, Angular and cloud architecture on AWS and Azure.",
-    'I like owning the whole lifecycle, from architecture to deployment, and keeping production robust and test-driven. I also mentor junior developers, and taught backend development at the inmind.ai Academy.',
-  ],
-  facts: [
-    ['Based in', 'Kahaleh, Lebanon'],
-    ['Focus', '.NET · Angular · AWS / Azure'],
-    ['Certified', 'AWS Solutions Architect'],
-    ['Languages', 'Arabic · English · French'],
-  ],
+  tagline: 'I build .NET, Angular and cloud systems, and Lebanese party games on the side.',
+  about: 'I own systems end to end, from architecture to production, and mentor junior developers along the way.',
   spoken: [
     ['Arabic', 'Native'],
     ['English', 'Professional'],
@@ -38,15 +29,17 @@ export const profile = {
 
 // The career road. Newest first: the road starts in the village today and runs back in time.
 // type: 'work' | 'teaching' | 'certification' | 'education' | 'origin'
-// `when` (optional) replaces the dates shown on signs and cards.
+// `when` (optional) replaces the dates shown on signs and cards. `short` is the name in the Places menu.
+// Keep `summary` to one short line; `highlights` and `tags` stay folded behind "More".
 export const timeline = [
   {
     type: 'work',
     start: 'Jul 2025', end: 'Present',
     title: 'Senior Full Stack Software Engineer',
     org: 'BMB Group',
+    short: 'BMB Group',
     location: 'Kfarshima, Lebanon',
-    summary: 'Architecting a CRM and orchestration platform for the telecommunications sector, and leading the team that builds it.',
+    summary: 'Architecting a telecom CRM platform and leading the team that builds it.',
     highlights: [
       'Architected and engineered a CRM and orchestration solution for telecom using the ABP Framework, .NET and Angular',
       'Designed a high-availability middleware engine integrating systems over REST, SOAP, XML-RPC, SMPP and USSD',
@@ -61,8 +54,9 @@ export const timeline = [
     start: '2025', end: '',
     title: 'AWS Certified Solutions Architect – Associate',
     org: 'Amazon Web Services',
+    short: 'AWS Solutions Architect',
     location: '',
-    summary: 'Designing resilient, cost-aware architectures on AWS.',
+    summary: '',
     highlights: [],
     tags: ['AWS', 'Cloud architecture'],
   },
@@ -71,8 +65,9 @@ export const timeline = [
     start: 'Jun 2024', end: 'Jul 2025',
     title: 'Backend Development Instructor',
     org: 'inmind.ai Academy',
+    short: 'inmind.ai Academy',
     location: 'Mkalles, Lebanon',
-    summary: 'Ran backend bootcamps for university students, taking cohorts from an empty repository to a production deployment.',
+    summary: 'Took university students from an empty repository to production.',
     highlights: [
       'Designed the curriculum: database design, validation, exception handling, authentication, file storage and message queues',
       'Co-designed the admission assessments used to evaluate candidates',
@@ -84,8 +79,9 @@ export const timeline = [
     start: '2024', end: '',
     title: 'AWS Certified Cloud Practitioner',
     org: 'Amazon Web Services',
+    short: 'AWS Cloud Practitioner',
     location: '',
-    summary: 'The foundation: core AWS services, security and pricing.',
+    summary: '',
     highlights: [],
     tags: ['AWS'],
   },
@@ -94,6 +90,7 @@ export const timeline = [
     start: '2024', end: '2024', when: 'Graduated 2024',
     title: 'BE in Computer and Communications Engineering',
     org: 'Antonine University',
+    short: 'Antonine University',
     location: 'Lebanon',
     summary: 'Software specialization.',
     highlights: [],
@@ -104,8 +101,9 @@ export const timeline = [
     start: 'Oct 2022', end: 'Jul 2025',
     title: 'Software Engineer',
     org: 'inmind.ai',
+    short: 'inmind.ai',
     location: 'Mkalles, Lebanon',
-    summary: 'Full stack engineer on distributed systems in AWS and Azure, and Scrum Master for the team.',
+    summary: 'Built distributed systems on AWS and Azure, and ran Scrum for the team.',
     highlights: [
       'Maintained and optimised 18+ microservices on AWS with queue-based communication',
       'Migrated 10+ enterprise solutions from on-premise to Microsoft Azure, refactoring them for cloud-native services',
@@ -119,8 +117,9 @@ export const timeline = [
     start: 'Apr 2022', end: 'Sep 2022',
     title: 'Software Engineer Intern',
     org: 'BMW Group',
+    short: 'BMW Group',
     location: 'Munich, Germany',
-    summary: 'Helped build a large-scale logistics solution from scratch.',
+    summary: 'Helped build a large logistics system from scratch.',
     highlights: [
       'Designed the database schema and built RESTful APIs with an Angular front end',
       'Wrote unit tests with xUnit and NUnit, and ran a SpecFlow proof of concept to introduce BDD',
@@ -133,8 +132,9 @@ export const timeline = [
     start: 'Jul 2021', end: 'Dec 2021',
     title: 'Software Engineer Intern',
     org: 'inmind.ai',
+    short: 'inmind.ai internship',
     location: 'Mkalles, Lebanon',
-    summary: 'Built a universal web scraping tool with a custom Chrome extension for code-free data extraction.',
+    summary: 'Built a no-code web scraping tool with a Chrome extension.',
     highlights: [
       'Benchmarked BeautifulSoup, Scrapy and Selenium to choose the architecture',
       'Engineered high-performance scrapers and spiders for many kinds of websites in Python',
@@ -149,11 +149,9 @@ export const projects = [
     id: 'kezbe-bayda',
     name: 'Kezbe Bayda',
     tagline: 'The game show of lies',
-    description: 'A Lebanese party game show built around white lies: bluff your friends and catch theirs.',
     icon: 'img/kezbe-bayda.png',
     font: 'Bowlby One',
     colors: { wall: '#7C1428', accent: '#FFC83D', trim: '#FFF1D6', signBg: '#2A0710', signText: '#FFC83D' },
-    tags: ['iOS', 'Android', 'Party game'],
     links: [
       { label: 'App Store', url: 'https://apps.apple.com/app/id6816085585', icon: 'appstore' },
       { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=com.kezbebayda.app', icon: 'play' },
@@ -163,11 +161,9 @@ export const projects = [
     id: 'massela',
     name: 'Massela',
     tagline: 'Lebanese charades',
-    description: 'Charades, Lebanese style. A party game for family nights and gatherings.',
     icon: 'img/massela.png',
     font: 'Titan One',
     colors: { wall: '#C8261C', accent: '#0E2B3F', trim: '#FFF8EC', signBg: '#0E2B3F', signText: '#FFFFFF' },
-    tags: ['iOS', 'Party game'],
     links: [
       { label: 'App Store', url: 'https://apps.apple.com/app/id6757847836', icon: 'appstore' },
     ],
@@ -176,12 +172,10 @@ export const projects = [
   {
     id: 'village',
     name: 'This village',
-    tagline: 'A portfolio you can drive through',
-    description: 'A low-poly Lebanese village built with three.js: arcade car physics, hand-made buildings and a career road that runs from today back to the first internship.',
+    tagline: 'Built with three.js',
     icon: null,
     font: 'Bowlby One',
     colors: { wall: '#EADCC0', accent: '#C4532F', trim: '#FFF8EC', signBg: '#C4532F', signText: '#FFF8EC', ui: '#C4532F' },
-    tags: ['three.js', 'WebGL', 'JavaScript'],
     links: [
       { label: 'Source', url: 'https://github.com/charbelabou/charbelabou.github.io', icon: 'github' },
     ],

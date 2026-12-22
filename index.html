@@ -80,7 +80,6 @@
 
     /* ── shared bits ─────────────────────────────────────────────────────── */
     .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
-    .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .muted { color: var(--muted); }
     .small { font-size: 13px; }
     .lede { font-size: 17px; line-height: 1.4; font-weight: 600; }
@@ -134,10 +133,7 @@
     .intro .role { font-size: 17px; font-weight: 700; color: var(--accent); }
     .intro .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
     .intro .row .btn { flex: 1 1 170px; }
-    .keys { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
     kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--paper-2); box-shadow: inset 0 -2px 0 var(--line); font: 700 12px var(--font); color: var(--ink); }
-    .touch-only { display: none; }
-    @media (pointer: coarse) { .touch-only { display: flex; } .fine-only { display: none; } }
     .note { padding: 12px 14px; border-radius: 14px; background: var(--paper-2); font-size: 14px; }
 
     /* ── HUD ─────────────────────────────────────────────────────────────── */
@@ -178,8 +174,7 @@
       opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s ease, transform .3s ease; pointer-events: none;
     }
     .road.on { opacity: 1; transform: translate(-50%, 0); }
-    .road-head { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-    .road-track { position: relative; height: 36px; margin: 10px 8px 0; }
+    .road-track { position: relative; height: 36px; margin: 2px 8px 0; }
     .road-line { position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 2px; background: var(--paper-2); overflow: hidden; }
     .road-fill { height: 100%; width: var(--f, 0%); background: var(--ink); border-radius: 2px; }
     .tick { position: absolute; top: 0; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 3px var(--c); transition: background .3s; }
@@ -191,7 +186,7 @@
     .card {
       position: fixed; z-index: 7;
       top: calc(76px + var(--st)); right: calc(var(--gap) + var(--sr));
-      width: 380px; max-height: calc(100dvh - 100px - var(--st) - var(--sb)); overflow: auto; overscroll-behavior: contain;
+      width: 340px; max-height: calc(100dvh - 100px - var(--st) - var(--sb)); overflow: auto; overscroll-behavior: contain;
       padding: 20px 22px 22px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow);
       display: grid; gap: 12px; align-content: start;
       border-top: 6px solid var(--c);
@@ -199,21 +194,14 @@
     .card.in { animation: card-in .38s cubic-bezier(.2, .9, .3, 1.15); }
     @keyframes card-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
     .card h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.01em; padding-right: 36px; }
-    .card h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 4px; }
-    .card .eyebrow .dot, .card h3 .dot { background: var(--c); }
-    .card .years { font: 400 26px/1 var(--display); letter-spacing: .01em; color: var(--c); }
+    .card .years { font: 400 20px/1.2 var(--display); letter-spacing: .01em; color: var(--c); padding-right: 40px; }
     .card-head, .card-body { display: grid; gap: 12px; align-content: start; }
-    .card-more { display: none; justify-self: start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--paper-2); font-weight: 700; font-size: 13px; cursor: pointer; }
-    .card .next { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); padding-top: 4px; border-top: 1px solid var(--line); }
-    .card .next svg { width: 15px; height: 15px; flex: none; }
+    .card:not(.open) .card-body { display: none; }
+    .card-more { display: inline-flex; align-items: center; justify-self: start; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--paper-2); font-weight: 700; font-size: 13px; cursor: pointer; }
     .card-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; cursor: pointer; }
     .card-x svg { width: 18px; height: 18px; }
     .who, .proj { display: flex; align-items: center; gap: 14px; padding-right: 40px; }
     .proj h2 { padding-right: 0; }
-    .facts { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--paper-2); }
-    .facts div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
-    .facts dt { color: var(--muted); }
-    .facts dd { font-weight: 700; text-align: right; }
     .go { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--paper-2); font-weight: 700; font-size: 14px; cursor: pointer; }
     .chip-btn .dot { background: var(--c); }
@@ -230,7 +218,8 @@
       background: var(--paper); box-shadow: var(--shadow); font-size: 13px; font-weight: 600; color: var(--muted);
       white-space: nowrap; transition: opacity .4s ease;
     }
-    .hint-done .hint, .on-road .hint { opacity: 0; pointer-events: none; }
+    .hint-done .hint { opacity: 0; pointer-events: none; }
+    body:not(.hint-done) .road { opacity: 0; }      /* the driving hint comes first */
 
     /* touch controls */
     .touchpad { display: none; }
@@ -253,11 +242,9 @@
     /* phones: the camera button sits above Boost, where the thumb already is */
     @media (pointer: coarse) {
       .pill.cam { position: fixed; right: calc(36px + var(--sr)); bottom: calc(148px + var(--sb)); width: 60px; height: 60px; padding: 0; }
-      .pill.cam .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .pill.cam svg { width: 24px; height: 24px; }
     }
     .touch .pill.cam { position: fixed; right: calc(36px + var(--sr)); bottom: calc(148px + var(--sb)); width: 60px; height: 60px; padding: 0; }
-    .touch .pill.cam .txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
     /* ── dialogs ─────────────────────────────────────────────────────────── */
     dialog { border: 0; padding: 0; color: var(--ink); background: var(--paper); }
@@ -269,19 +256,19 @@
     .x svg { width: 20px; height: 20px; }
     .sheet-body { padding: 0 20px 20px; display: grid; gap: 10px; }
     .sheet-body h3 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; }
-    .sheet-body h3 .muted { font-weight: 600; letter-spacing: .02em; text-transform: none; }
-    .places { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .places { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .places button {
-      width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 54px;
+      width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 46px; height: 100%;
       border: 0; border-radius: 14px; background: var(--paper-2); text-align: left; cursor: pointer;
     }
     .places button > span:nth-child(2) { flex: 1; min-width: 0; }
-    .places strong { display: block; font-size: 15px; line-height: 1.25; }
+    .places strong { display: block; font-size: 14px; line-height: 1.25; }
     .places small { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .places svg { width: 18px; height: 18px; color: var(--muted); }
     @media (hover: hover) { .places button:hover, .x:hover { background: #EADCC2; } }
     .controls { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; font-size: 14px; }
     .controls dt { display: flex; gap: 4px; }
+    .controls.touch-only { display: none; }
+    @media (pointer: coarse) { .controls.touch-only { display: grid; } .controls.fine-only { display: none; } }
 
     .resume { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; overflow: auto; }
     .resume-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(12px + var(--st)) max(16px, var(--sr)) 12px max(16px, var(--sl)); background: rgba(255, 248, 236, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
@@ -290,17 +277,20 @@
     .cv h1 { font: 400 clamp(28px, 7vw, 40px)/1.05 var(--display); letter-spacing: .005em; }
     .cv section { display: grid; gap: 14px; margin-top: 18px; }
     .cv h2 { font: 400 22px var(--display); letter-spacing: .01em; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
-    .cv h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 8px; }
     .cv h4 { font-size: 17px; line-height: 1.3; }
     .entries { list-style: none; padding: 0; display: grid; gap: 18px; }
-    .entry { display: grid; grid-template-columns: 120px 1fr; gap: 16px; }
+    .entry { display: grid; grid-template-columns: 160px 1fr; gap: 16px; }
     .entry > div { display: grid; gap: 6px; }
     .when { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
     .cv-projects { list-style: none; padding: 0; display: grid; gap: 18px; }
-    .cv-projects li { display: flex; gap: 16px; align-items: flex-start; }
-    .cv-projects li > div { display: grid; gap: 8px; }
-    .cv-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px 28px; }
-    @media (max-width: 560px) { .entry { grid-template-columns: 1fr; gap: 4px; } .cv-projects .icon { width: 48px; height: 48px; } }
+    .cv-projects li { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+    .cv-projects li > div:first-of-type { flex: 1 1 160px; }
+    .cv-skills { display: grid; gap: 10px; }
+    .cv-skills > div { display: grid; grid-template-columns: 160px 1fr; gap: 2px 16px; }
+    .cv-skills dt { font-weight: 700; }
+    .cv details > * + * { margin-top: 10px; }
+    .cv summary { width: fit-content; padding: 4px 0; font-weight: 700; font-size: 14px; color: var(--accent); cursor: pointer; }
+    @media (max-width: 560px) { .entry, .cv-skills > div { grid-template-columns: 1fr; gap: 4px; } .cv-projects .icon { width: 48px; height: 48px; } }
 
     .fade { position: fixed; inset: 0; z-index: 30; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
     .fade.on { opacity: 1; }
@@ -309,10 +299,6 @@
     @media (max-width: 720px) {
       .card { left: calc(var(--gap) + var(--sl)); right: calc(var(--gap) + var(--sr)); width: auto; top: calc(70px + var(--st)); max-height: 44dvh; padding: 16px 18px 18px; border-radius: 22px; }
       .card h2 { font-size: 20px; }
-      .card:not(.open) .card-body { display: none; }
-      .card-more { display: inline-flex; align-items: center; }
-      .card .years { font-size: 22px; }
-      .card .lede { font-size: 15px; }
       .road { top: calc(70px + var(--st)); bottom: auto; width: calc(100vw - 24px - var(--sl) - var(--sr)); transform: translate(-50%, -10px); }
       .has-card .road { opacity: 0; }
     }
@@ -342,7 +328,7 @@
       <nav class="tools" aria-label="Village">
         <button class="pill" id="btn-places" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span class="txt">Places</span></button>
         <button class="pill" id="btn-resume" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="txt">Résumé</span></button>
-        <button class="pill cam" id="btn-cam" type="button" aria-label="Change camera" title="Change camera (V)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="txt" id="cam-label">Close chase</span></button>
+        <button class="pill cam" id="btn-cam" type="button" aria-label="Change camera" title="Change camera (V)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="pill" id="btn-help" type="button" aria-label="Controls"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
       </nav>
     </header>
@@ -350,7 +336,6 @@
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
     <div id="road" class="road" aria-hidden="true">
-      <div class="road-head"><span>Career road</span><span>Now → the beginning</span></div>
       <div class="road-track">
         <div class="road-line"><div class="road-fill"></div></div>
         <div id="road-ticks"></div>
@@ -361,7 +346,7 @@
     <section id="card" class="card" aria-live="polite" hidden></section>
 
     <canvas id="minimap" class="minimap" aria-hidden="true"></canvas>
-    <p class="hint" id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Shift</kbd> boost · drag to look · <kbd>V</kbd> camera · <kbd>C</kbd> look back · <kbd>M</kbd> places</p>
+    <p class="hint" id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</p>
 
     <div class="touchpad">
       <div class="stick" id="stick" aria-hidden="true"><div class="knob"></div></div>
@@ -371,17 +356,14 @@
 
   <div id="intro" class="intro">
     <div class="intro-card">
-      <p class="eyebrow">Interactive portfolio</p>
       <h1 data-bind="name">Charbel Abou Khalil</h1>
       <p class="role" data-bind="roleLoc">Senior Full Stack Engineer · Kahaleh, Lebanon</p>
-      <p>Take the little car for a spin around a Lebanese village. Visit the projects street and the skills ring, then follow the career road from today back to my first internship.</p>
-      <p class="note" id="intro-note" hidden>This browser can't show the 3D village, but everything is in the résumé.</p>
+      <p>Drive around the village to see my work.</p>
+      <p class="note" id="intro-note" hidden>This browser can't show the 3D village. Everything is in the résumé.</p>
       <div class="row">
         <button class="btn" id="start" type="button" disabled>Building the village…</button>
-        <button class="btn ghost" id="intro-cv" type="button">Read the résumé</button>
+        <button class="btn ghost" id="intro-cv" type="button">Résumé</button>
       </div>
-      <p class="keys fine-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to drive, <kbd>Shift</kbd> to boost, drag to look around, <kbd>V</kbd> to change camera</p>
-      <p class="keys touch-only">Joystick to drive, drag the scene to look around, pinch to zoom</p>
     </div>
   </div>
 
@@ -393,20 +375,19 @@
   <dialog id="help" class="sheet" aria-labelledby="help-title">
     <div class="sheet-head"><h2 id="help-title">Controls</h2><button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="sheet-body">
-      <dl class="controls">
-        <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>Accelerate</dd>
-        <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>Brake, then reverse</dd>
-        <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Steer</dd>
+      <dl class="controls fine-only">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Drive</dd>
         <dt><kbd>Shift</kbd></dt><dd>Boost</dd>
         <dt><kbd>Space</kbd></dt><dd>Handbrake</dd>
-        <dt>Drag</dt><dd>Look around the car (it swings back when you drive off)</dd>
-        <dt><kbd>V</kbd></dt><dd>Change camera: close, far, driver's view</dd>
-        <dt><kbd>C</kbd></dt><dd>Hold to look behind</dd>
-        <dt><kbd>M</kbd></dt><dd>Places menu</dd>
-        <dt><kbd>R</kbd></dt><dd>Back to the village square</dd>
-        <dt>Scroll</dt><dd>Zoom the camera</dd>
+        <dt>Drag</dt><dd>Look around</dd>
+        <dt><kbd>V</kbd></dt><dd>Change camera</dd>
+        <dt><kbd>R</kbd></dt><dd>Back to the start</dd>
       </dl>
-      <p class="muted small">On a phone: the joystick drives, Boost goes faster, drag anywhere else to look around, pinch to zoom, and the camera button changes the view. Drive into any place to open its card; the Résumé button has everything as plain text.</p>
+      <dl class="controls touch-only">
+        <dt>Joystick</dt><dd>Drive</dd>
+        <dt>Drag</dt><dd>Look around</dd>
+        <dt>Pinch</dt><dd>Zoom</dd>
+      </dl>
     </div>
   </dialog>
 
