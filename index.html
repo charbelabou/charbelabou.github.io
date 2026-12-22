@@ -311,8 +311,18 @@
     }
   </style>
 
-  <script type="importmap">{ "imports": { "three": "./lib/three/three.module.min.js" } }</script>
-  <script type="module" src="js/main.js"></script>
+  <!-- Bump every ?v= when a file in js/ changes, so browsers never mix cached and new files. -->
+  <script type="importmap">{ "imports": {
+    "three": "./lib/three/three.module.min.js",
+    "./js/camera.js": "./js/camera.js?v=2",
+    "./js/car.js": "./js/car.js?v=2",
+    "./js/data.js": "./js/data.js?v=2",
+    "./js/debug.js": "./js/debug.js?v=2",
+    "./js/ui.js": "./js/ui.js?v=2",
+    "./js/util.js": "./js/util.js?v=2",
+    "./js/world.js": "./js/world.js?v=2"
+  } }</script>
+  <script type="module" src="js/main.js?v=2"></script>
 </head>
 <body>
   <a class="sr-skip" id="skip-cv" href="#resume">Skip to the text résumé</a>

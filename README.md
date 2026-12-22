@@ -34,7 +34,7 @@ The content comes from the CV (BMB Group, inmind.ai, BMW Group, Antonine Univers
 
 Add `?colliders` to the URL (e.g. `https://charbelabou.github.io/?colliders`) to open the collider check: every collision shape is drawn on the ground, **Top view** looks straight down, clicking an outline flags it, **Flag car spot** pins where the car got stuck, and **Copy report** copies a list with names and coordinates. The village is seeded, so coordinates point to the same object on every visit. Flags are kept in the browser until cleared. The code lives in `js/debug.js` and only loads in this mode.
 
-No build step: GitHub Pages serves the files as they are. To run it locally:
+No build step: GitHub Pages serves the files as they are. After changing anything in `js/`, bump every `?v=` number at the end of the `<head>` in `index.html`, or returning visitors can get a mix of old and new files for up to 10 minutes. To run it locally:
 
 ```bash
 python3 -m http.server 8000
